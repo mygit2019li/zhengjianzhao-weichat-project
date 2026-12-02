@@ -1,6 +1,7 @@
 const { checkImageSize } = require('../../utils/util.js');
 const NSFW = require('../../utils/nsfw.js');
 const ContentSecurity = require('../../utils/content-security.js');
+const { markSharedToday, guardDownload } = require('../../utils/share-gate');
 
 const RANDOM_QUOTES = [
   "生活就像一盒巧克力，你永远不知道下一颗是什么味道。",
@@ -385,6 +386,9 @@ Page({
       return;
     }
 
+    const allowed = await guardDownload();
+    if (!allowed) return;
+
     // 内容安全：生成前检测所有台词文字
     const textList = (this.data.images || [])
       .filter((item) => item && item.text)
@@ -524,5 +528,24 @@ Page({
       });
 
     });
+  },
+
+  onShareAppMessage() {
+    markSharedToday();
+    return {
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      desc: '精选文案一键复制，九宫格切图、拼图配图轻松完成。',
+      path: '/pages/index/index',
+      imageUrl: '/images/icon/分享.svg'
+    };
+  },
+
+  onShareTimeline() {
+    markSharedToday();
+    return {
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      query: 'from=timeline',
+      imageUrl: '/images/icon/分享.svg'
+    };
   }
 });

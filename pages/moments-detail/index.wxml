@@ -1,0 +1,78 @@
+<view class="detail-page">
+  <view class="dbody">
+    <!-- 所见即所得：发出去就是这个样子 -->
+    <view class="dcard preview-card" wx:if="{{item}}">
+      <view class="preview-head">
+        <image class="preview-avatar" src="{{item.avatar || '/images/头像.png'}}" mode="aspectFill"></image>
+        <view class="preview-nick">{{item.nickname || '朋友圈文案'}}</view>
+      </view>
+
+      <view class="preview-text" wx:if="{{item.text}}">{{item.text}}</view>
+
+      <view
+        class="preview-images {{imageCount === 1 ? 'g-1' : (imageCount === 2 ? 'g-2' : (imageCount === 4 ? 'g-4' : 'g-3'))}}"
+        wx:if="{{imageCount > 0}}"
+      >
+        <image
+          class="preview-img"
+          wx:for="{{item.images}}"
+          wx:for-item="img"
+          wx:key="*this"
+          src="{{img}}"
+          mode="{{imageCount === 1 ? 'aspectFit' : 'aspectFill'}}"
+          bindtap="previewImage"
+          data-src="{{img}}"
+        ></image>
+      </view>
+
+      <view class="preview-meta">
+        <text class="meta-time">刚刚</text>
+        <text class="meta-count">阅读 {{item.viewCount || 0}} · 下载 {{item.downloadCount || 0}}</text>
+      </view>
+    </view>
+
+    <!-- 配套图片 -->
+    <view class="dcard" wx:if="{{imageCount > 0}}">
+      <view class="dlabel">配套图片 · {{imageCount}} 张</view>
+      <view class="thumbs">
+        <view
+          class="thumb"
+          wx:for="{{item.images}}"
+          wx:for-item="img"
+          wx:key="*this"
+          bindtap="previewImage"
+          data-src="{{img}}"
+        >
+          <image class="thumb-img" src="{{img}}" mode="aspectFill"></image>
+          <view class="thumb-idx">{{index + 1}}</view>
+        </view>
+      </view>
+      <view class="dhint">
+        <view class="dhint-ic">i</view>
+        <text class="dhint-tx">已按 01–{{imageCount}} 命名，相册选图顺序不会乱</text>
+      </view>
+    </view>
+
+    <!-- 相似心情 -->
+    <view class="dcard" wx:if="{{related.length > 0}}">
+      <view class="dlabel">相似心情</view>
+      <view
+        class="rel-item"
+        wx:for="{{related}}"
+        wx:for-item="rel"
+        wx:key="id"
+        bindtap="switchItem"
+        data-index="{{index}}"
+      >
+        <text class="rel-text">{{rel.text}}</text>
+        <text class="rel-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部固定操作栏 -->
+  <view class="dbar">
+    <view class="btn ghost" bindtap="copyText" wx:if="{{item.text}}">复制文案</view>
+    <view class="btn solid" bindtap="saveAll" wx:if="{{imageCount > 0}}">保存 {{imageCount}} 张配图</view>
+  </view>
+</view>

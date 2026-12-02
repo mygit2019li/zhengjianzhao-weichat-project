@@ -1,3 +1,13 @@
+// 默认拼图背景：柔和奶油薄荷渐变（预览与导出共用，保证所见即所得）
+const DEFAULT_BACKGROUND = {
+  css: 'linear-gradient(135deg, #eaf5f0 0%, #dcefe8 50%, #c9e5da 100%)',
+  stops: [
+    { offset: 0, color: '#eaf5f0' },
+    { offset: 0.5, color: '#dcefe8' },
+    { offset: 1, color: '#c9e5da' }
+  ]
+};
+
 function buildPreviewBorders({
   imageTransforms = [],
   canvasWidth = 0,
@@ -67,8 +77,9 @@ function buildPuzzleRenderModel({
   innerGap = borderWidth,
   templateId = ''
 }) {
-  const previewBackground = 'transparent';
-  const exportBackground = borderWidth > 0 ? borderColor : 'transparent';
+  // 有边框时保持纯色（边框即背景色，避免缝隙透出渐变）；无边框时用默认背景
+  const previewBackground = borderWidth > 0 ? borderColor : DEFAULT_BACKGROUND.css;
+  const exportBackground = borderWidth > 0 ? borderColor : DEFAULT_BACKGROUND.stops;
   const borders = buildPreviewBorders({
     imageTransforms,
     canvasWidth,
@@ -116,5 +127,6 @@ function buildPuzzleRenderModel({
 }
 
 module.exports = {
-  buildPuzzleRenderModel
+  buildPuzzleRenderModel,
+  DEFAULT_BACKGROUND
 };

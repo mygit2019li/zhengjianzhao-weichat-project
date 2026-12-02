@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>生日日历 · 字体颜色</title>
+<style>
+:root{
+  --bg:#f2f8f6; --surface:#ffffff; --surface-2:#f7fbf9;
+  --ink:#1c2b27; --ink-2:#4e615c; --ink-3:#7c8e89;
+  --brand:#2a8474; --brand-soft:#e4f2ee;
+  --line:#dfeae7; --line-strong:#c7dcd7;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif;padding:24px;}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 18px;max-width:420px;margin-bottom:16px;}
+.style-row{display:flex;align-items:center;margin-bottom:12px;}
+.style-label{font-size:13px;color:var(--ink-2);width:60px;font-weight:500;flex-shrink:0;}
+.color-scroll{flex:1;white-space:nowrap;width:0;overflow-x:auto;}
+.color-list{display:inline-flex;gap:8px;padding:4px;}
+.color-item{display:flex;flex-direction:column;align-items:center;gap:4px;width:40px;flex-shrink:0;cursor:pointer;}
+.color-dot{width:24px;height:24px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(28,43,39,.12);}
+.color-name{font-size:10px;line-height:1.2;color:var(--ink-3);white-space:nowrap;}
+.color-item.active .color-dot{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);}
+.color-item.active .color-name{color:var(--brand);}
+.hint{font-size:11px;color:var(--ink-3);margin-top:8px;line-height:1.6;}
+.preview-title{font-size:13px;font-weight:600;color:var(--ink);margin:0 0 12px;}
+.poster{width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;position:relative;
+  background:linear-gradient(135deg,#ffd9a8 0%,#ffb3c1 45%,#a18cd1 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 6px 20px rgba(28,43,39,.10);}
+.poster::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 55%);}
+.poster-inner{position:relative;z-index:2;text-align:center;}
+.poster-year{font-size:13px;letter-spacing:4px;opacity:.85;}
+.poster-name{font-size:34px;font-weight:700;margin-top:6px;letter-spacing:2px;}
+.poster-day{font-size:15px;margin-top:10px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="style-row">
+    <div class="style-label">字体颜色</div>
+    <div class="color-scroll">
+      <div class="color-list" id="list"></div>
+    </div>
+  </div>
+  <div class="hint">基础色（黑 / 白）在前，后面是高饱和亮色，适配生日海报的喜庆配色。<br>点击色块可在下方海报实时预览。</div>
+</div>
+
+<div class="card">
+  <p class="preview-title">海报预览（浅色渐变背景）</p>
+  <div class="poster">
+    <div class="poster-inner">
+      <div class="poster-year">2026</div>
+      <div class="poster-name">生日快乐</div>
+      <div class="poster-day">12 月 02 日 · 农历冬月初四</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const colors=[
+ {name:'黑',value:'#1c2b27'},{name:'白',value:'#ffffff'},
+ {name:'正红',value:'#ff4d4f'},{name:'橙',value:'#ff8c42'},{name:'明黄',value:'#ffd43b'},
+ {name:'草绿',value:'#52c41a'},{name:'青',value:'#36cfc9'},{name:'蓝',value:'#4096ff'},
+ {name:'紫',value:'#9254de'},{name:'粉',value:'#ff85c0'},{name:'玫紫',value:'#e64980'}];
+const list=document.getElementById('list');
+const inner=document.querySelector('.poster-inner');
+let cur='#ffffff';
+colors.forEach(c=>{
+  const el=document.createElement('div');
+  el.className='color-item'+(cur===c.value?' active':'');
+  el.innerHTML=`<div class="color-dot" style="background:${c.value}"></div><div class="color-name">${c.name}</div>`;
+  el.onclick=()=>{
+    cur=c.value;
+    [...list.children].forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    inner.querySelector('.poster-name').style.color=c.value;
+    inner.querySelector('.poster-year').style.color=c.value;
+    inner.querySelector('.poster-day').style.color=c.value;
+  };
+  list.appendChild(el);
+});
+inner.querySelector('.poster-name').style.color=cur;
+inner.querySelector('.poster-year').style.color=cur;
+inner.querySelector('.poster-day').style.color=cur;
+</script>
+</body>
+</html>

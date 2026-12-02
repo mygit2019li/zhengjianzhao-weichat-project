@@ -1,20 +1,28 @@
 <view class="index-container">
   <view class="content-wrapper">
     <view class="home-title-bar">
-      <text class="home-title-text">拼九宫格图</text>
+      <text class="home-title-text">朋友圈九宫格</text>
     </view>
 
-    <!-- Hero Banner (Swiper) -->
+    <!-- 情绪引导：首屏第一句话，把用户从「找工具」切到「发圈」 -->
+    <view class="greet">
+      <view class="greet-text">
+        <view class="greet-hi">今天想发点什么？</view>
+        <view class="greet-sub">挑一句心里话 · 配一张刚好的图</view>
+      </view>
+      <view class="greet-avatar">我</view>
+    </view>
+
+    <!-- 轮播 -->
     <view class="hero-section">
-      <swiper 
-        class="banner-swiper" 
-        indicator-dots="{{false}}" 
-        autoplay="{{true}}" 
-        interval="4000" 
+      <swiper
+        class="banner-swiper"
+        indicator-dots="{{false}}"
+        autoplay="{{true}}"
+        interval="4000"
         duration="500"
         circular="{{true}}"
-        indicator-color="rgba(255, 255, 255, 0.6)"
-        indicator-active-color="#ffffff"
+        bindchange="onBannerChange"
       >
         <block wx:for="{{banners}}" wx:key="id">
           <swiper-item>
@@ -24,128 +32,158 @@
             </view>
           </swiper-item>
         </block>
-        <!-- Fallback if no banners -->
         <block wx:if="{{banners.length === 0}}">
-            <swiper-item>
-                <view class="banner-item" bindtap="handleHomeCardTap" data-action="startQuickPuzzle">
-                    <image src="{{hero.cover}}" mode="aspectFill" class="hero-cover"></image>
-                    <view class="hero-mask"></view>
-                </view>
-            </swiper-item>
+          <swiper-item>
+            <view class="banner-item" bindtap="scrollToCopywriting">
+              <image src="{{hero.cover}}" mode="aspectFill" class="hero-cover"></image>
+              <view class="hero-mask"></view>
+            </view>
+          </swiper-item>
         </block>
       </swiper>
+      <view class="hero-dots">
+        <view class="hero-dot {{currentBanner === index ? 'on' : ''}}" wx:for="{{banners}}" wx:key="id"></view>
+        <view class="hero-dot {{banners.length === 0 ? 'on' : ''}}" wx:if="{{banners.length === 0}}"></view>
+      </view>
     </view>
 
     <view class="home-body">
-      <add-tips name="拼九宫格图" duration="3" delay="1" custom="{{true}}" />
+      <add-tips name="朋友圈九宫格" duration="3" delay="1" custom="{{true}}" />
 
-      <!-- 主导航卡片区域 - 宫格拼图 + 证件照/抠图 -->
-      <view class="primary-layout">
-        <!-- 左侧大卡片 - 宫格拼图 -->
-        <view class="primary-main-card" bindtap="handleHomeCardTap" data-action="{{primaryCards[0].action}}">
-          <view class="primary-main-text">
-            <text class="primary-main-title">{{primaryCards[0].title}}</text>
-            <text class="primary-main-subtitle">{{primaryCards[0].subtitle}}</text>
-          </view>
-          <!-- 三宫格图片展示 -->
-          <view class="puzzle-preview-grid">
-            <image src="{{primaryCards[0].image}}" mode="aspectFill" class="puzzle-preview-img puzzle-img-1"></image>
-            <image src="{{primaryCards[0].image}}" mode="aspectFill" class="puzzle-preview-img puzzle-img-2"></image>
-            <image src="{{primaryCards[0].image}}" mode="aspectFill" class="puzzle-preview-img puzzle-img-3"></image>
-          </view>
-        </view>
-
-        <!-- 右侧两个小卡片 -->
-        <view class="primary-side-col">
-          <!-- 拍证件照 -->
-          <view class="primary-side-card side-card-green" bindtap="handleHomeCardTap" data-action="{{primaryCards[1].action}}">
-            <view class="primary-side-text">
-              <text class="primary-side-title">{{primaryCards[1].title}}</text>
-              <text class="primary-side-subtitle">{{primaryCards[1].subtitle}}</text>
-            </view>
-            <image src="{{primaryCards[1].image}}" mode="aspectFill" class="primary-side-image"></image>
-          </view>
-          <!-- 抠人换背景 -->
-          <view class="primary-side-card side-card-orange" bindtap="handleHomeCardTap" data-action="{{primaryCards[2].action}}">
-            <view class="primary-side-text">
-              <text class="primary-side-title">{{primaryCards[2].title}}</text>
-              <text class="primary-side-subtitle">{{primaryCards[2].subtitle}}</text>
-            </view>
-            <image src="{{primaryCards[2].image}}" mode="aspectFill" class="primary-side-image"></image>
-          </view>
-        </view>
-      </view>
-
-      <!-- 第二行卡片 - 朋友圈文案 + 生日日历 -->
-      <view class="secondary-layout">
-        <!-- 朋友圈文案 - 紫色渐变 -->
-        <view class="secondary-card card-moments" bindtap="goToMomentsCopy">
-          <view class="secondary-content">
-            <view class="secondary-icon-wrap">
-              <image src="/images/icon/moments-line.svg" mode="aspectFit" class="secondary-icon"></image>
-            </view>
-            <view class="secondary-text">
-              <text class="secondary-title">朋友圈文案</text>
-              <text class="secondary-subtitle">精选文案一键复制</text>
-            </view>
-          </view>
-          <view class="secondary-decoration">
-            <view class="deco-circle c1"></view>
-            <view class="deco-circle c2"></view>
-          </view>
-        </view>
-        <!-- 生日日历 - 粉色渐变 -->
-        <view class="secondary-card card-birthday" bindtap="goToBirthdayCalendar">
-          <view class="secondary-content">
-            <view class="secondary-icon-wrap">
-              <image src="/images/icon/calendar-line.svg" mode="aspectFit" class="secondary-icon"></image>
-            </view>
-            <view class="secondary-text">
-              <text class="secondary-title">生日日历</text>
-              <text class="secondary-subtitle">记录重要纪念日</text>
-            </view>
-          </view>
-          <view class="secondary-decoration">
-            <view class="deco-circle c1"></view>
-            <view class="deco-circle c2"></view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 工具网格 -->
+      <!-- 功能入口：一行四格，工具退到备选位，文案流才是主角 -->
       <view class="tool-grid">
-        <view wx:for="{{toolGrid}}" wx:key="id" class="tool-item" bindtap="handleHomeCardTap" data-action="{{item.action}}">
+        <view class="tool-item" bindtap="goToJiugongge">
           <view class="tool-icon-wrap">
-            <image src="{{item.icon}}" mode="aspectFit" class="tool-icon"></image>
+            <image src="/images/icon/layout-grid-line.svg" mode="aspectFit" class="tool-icon"></image>
           </view>
-          <text class="tool-title">{{item.title}}</text>
+          <text class="tool-title">九宫格切图</text>
+        </view>
+        <view class="tool-item" bindtap="goToPintu">
+          <view class="tool-icon-wrap">
+            <image src="/images/icon/puzzle-line.svg" mode="aspectFit" class="tool-icon"></image>
+          </view>
+          <text class="tool-title">自由拼图</text>
+        </view>
+        <view class="tool-item" bindtap="goToSubtitlePuzzle">
+          <view class="tool-icon-wrap">
+            <image src="/images/icon/messages-line.svg" mode="aspectFit" class="tool-icon"></image>
+          </view>
+          <text class="tool-title">台词拼图</text>
+        </view>
+        <view class="tool-item" bindtap="goToBirthdayCalendar">
+          <view class="tool-icon-wrap">
+            <image src="/images/icon/calendar-line.svg" mode="aspectFit" class="tool-icon"></image>
+          </view>
+          <text class="tool-title">生日日历</text>
         </view>
       </view>
 
-      <!-- 宝藏修图神器标题 -->
-      <view class="topic-header">
-        <view class="topic-title-decoration left">🌸</view>
-        <text class="topic-title">宝藏修图神器</text>
-        <view class="topic-title-decoration right">🌸</view>
+      <!-- 图片 / 视频去水印（暂时隐藏，恢复时去掉本行注释前后包裹即可）
+      <view class="watermark-banner" bindtap="goToWatermark">
+        <view class="watermark-icon-wrap">
+          <image src="/images/icon/watermark-off-line.svg" mode="aspectFit" class="watermark-icon"></image>
+        </view>
+        <view class="watermark-text">
+          <text class="watermark-title">图片去水印 | 视频去水印</text>
+          <text class="watermark-subtitle">一键去除水印，保留原始画质</text>
+        </view>
+        <view class="watermark-arrow">›</view>
       </view>
+      -->
 
-      <!-- 主题卡片网格 -->
-      <view class="topic-grid">
-        <view wx:for="{{topicCards}}" wx:key="id" class="topic-card topic-{{item.theme}}" bindtap="handleHomeCardTap" data-action="{{item.action}}">
-          <text class="topic-card-title">{{item.title}}</text>
-          <text class="topic-card-subtitle">{{item.subtitle}}</text>
+      <!-- 朋友圈文案 -->
+      <view class="copywriting-section" id="copywriting">
+        <view class="section-heading">
+          <view class="section-heading-bar"></view>
+          <view class="section-heading-text">
+            <view class="section-heading-title">朋友圈文案</view>
+            <view class="section-heading-sub">选分类 · 复制文案 · 保存配图</view>
+          </view>
+        </view>
+
+        <view class="copy-category-scroll">
+          <view
+            wx:for="{{copyCategories}}"
+            wx:key="*this"
+            class="copy-category-item {{currentCopyCategory === item ? 'active' : ''}}"
+            bindtap="selectCopyCategory"
+            data-category="{{item}}"
+          >{{item}}</view>
+        </view>
+
+        <view class="copy-list">
+          <view
+            class="moments-item"
+            wx:for="{{displayCopyItems}}"
+            wx:key="index"
+            data-id="{{item.id}}"
+            bindtap="goToDetail"
+            data-index="{{index}}"
+          >
+            <image class="moments-avatar" src="{{item.avatar || '/images/头像.png'}}" mode="aspectFill"></image>
+            <view class="moments-content">
+              <view class="moments-nickname">{{item.nickname || '朋友圈文案'}}</view>
+              <view class="moments-text {{item.isExpanded ? 'expanded' : (item.showExpandBtn ? 'collapsed' : '')}}" wx:if="{{item.text}}">
+                <text user-select>{{item.text}}</text>
+              </view>
+              <view class="expand-btn" wx:if="{{item.showExpandBtn}}" catchtap="toggleText" data-index="{{index}}">
+                {{item.isExpanded ? '收起' : '全文'}}
+              </view>
+
+              <view class="moments-images-box {{item.images.length === 1 ? 'single-image-box' : ''}}" wx:if="{{item.images && item.images.length > 0}}">
+                <view wx:if="{{item.images.length === 1}}" class="single-image-wrapper">
+                  <image
+                    src="{{item.images[0]}}"
+                    mode="aspectFit"
+                    class="moments-single-image"
+                    style="{{item.singleImageStyle || 'width: 400rpx; height: 300rpx;'}}"
+                    catchtap="previewImage"
+                    data-src="{{item.images[0]}}"
+                    data-urls="{{item.images}}"
+                  ></image>
+                </view>
+                <view wx:elif="{{item.images.length === 2}}" class="moments-image-grid grid-2">
+                  <view wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" class="moments-grid-image" catchtap="previewImage" data-src="{{img}}" data-urls="{{item.images}}">
+                    <image src="{{img}}" mode="aspectFill"></image>
+                  </view>
+                </view>
+                <view wx:elif="{{item.images.length === 4}}" class="moments-image-grid grid-4">
+                  <view wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" class="moments-grid-image" catchtap="previewImage" data-src="{{img}}" data-urls="{{item.images}}">
+                    <image src="{{img}}" mode="aspectFill"></image>
+                  </view>
+                </view>
+                <view wx:else class="moments-image-grid grid-3">
+                  <view wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" class="moments-grid-image" catchtap="previewImage" data-src="{{img}}" data-urls="{{item.images}}">
+                    <image src="{{img}}" mode="aspectFill"></image>
+                  </view>
+                </view>
+              </view>
+
+              <view class="moments-footer">
+                <view class="moments-meta">
+                  <view class="moments-time">刚刚</view>
+                  <view class="moments-counts">
+                    <text class="moments-count">阅读 {{item.viewCount || 0}}</text>
+                    <text class="moments-count">下载 {{item.downloadCount || 0}}</text>
+                  </view>
+                </view>
+                <view class="moments-actions">
+                  <view class="moments-action-btn copy-btn" wx:if="{{item.hasText}}" catchtap="copyToClipboard" data-content="{{item.text}}">
+                    <text>复制文案</text>
+                  </view>
+                  <view class="moments-action-btn download-btn" catchtap="downloadAllImages" data-index="{{index}}" wx:if="{{item.images && item.images.length > 0}}">
+                    <image class="btn-icon" src="/images/icon/下载.svg" mode="aspectFit"></image>
+                    <text>下载图片</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="copy-hint" wx:if="{{displayCopyItems.length === 0}}">暂无相关文案</view>
         </view>
       </view>
     </view>
-
-    <canvas type="2d" id="homePuzzleCanvas" class="offscreen-canvas"></canvas>
   </view>
 
-  <!-- 图片来源选择弹窗（统一组件） -->
-  <image-source-sheet show="{{showPuzzleSourceSheet}}" count="{{9}}"
-                      sources="{{['album', 'chat', 'camera']}}"
-                      bind:chosen="onImageSourceChosen" bind:close="closePuzzleSourceSheet" />
-
-  <!-- 隐私协议授权弹窗（未同步时自动弹出） -->
   <privacy-popup />
 </view>

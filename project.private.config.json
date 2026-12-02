@@ -31,9 +31,9 @@
           "scene": null
         },
         {
-          "name": "朋友圈九宫格",
+          "name": "九宫格切图",
           "pathName": "pages/jiugongge/index",
-          "query": "activeTab=copy",
+          "query": "",
           "launchMode": "default",
           "scene": null
         },

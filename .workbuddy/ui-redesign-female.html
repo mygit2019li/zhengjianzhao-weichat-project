@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>朋友圈九宫格 · UI 重设计方案（18-40 岁女性用户）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --panel-bg: #1c2128; --panel-line: #2a313a; --panel-txt: #e6e9ee; --panel-dim: #8b95a3;
+  }
+  body {
+    background: #14171c; color: var(--panel-txt);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 24px 24px 80px; display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* ================= 评审面板 ================= */
+  .review { width: 100%; max-width: 1180px; background: var(--panel-bg); border: 1px solid var(--panel-line);
+    border-radius: 16px; padding: 20px 22px; margin-bottom: 28px; }
+  .rv-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .rv-title { font-size: 16px; font-weight: 600; color: #f2f4f7; }
+  .rv-sub { font-size: 12.5px; color: var(--panel-dim); }
+  .rv-grid { display: flex; gap: 30px; margin-top: 16px; flex-wrap: wrap; }
+  .rv-group { display: flex; flex-direction: column; gap: 8px; }
+  .rv-label { font-size: 11px; letter-spacing: .08em; color: #6b7583; }
+  .rv-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rv-btn { font: inherit; font-size: 12.5px; padding: 7px 13px; border-radius: 8px; cursor: pointer;
+    background: #252c35; color: #b9c1cc; border: 1px solid #313945; transition: all .18s ease; }
+  .rv-btn:hover { background: #2d3540; color: #e6e9ee; }
+  .rv-btn.on { background: #3a4553; color: #fff; border-color: #4c5867; }
+
+  /* 选型速查 */
+  .rv-quick { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+  .rq-title { font-size: 11px; letter-spacing: .08em; color: #6b7583; margin-bottom: 12px; }
+  .rq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 9px; }
+  .rq-item { display: grid; grid-template-columns: 16px 1fr; grid-template-rows: auto auto auto; column-gap: 9px;
+    align-items: center; background: #20262e; border: 1px solid #2a313a; border-radius: 10px; padding: 10px 12px; }
+  .rq-item i { width: 16px; height: 16px; border-radius: 5px; grid-row: 1 / span 3; }
+  .rq-item b { font-size: 12.5px; font-weight: 600; color: #e6e9ee; }
+  .rq-item span { font-size: 11.5px; color: #97a2b0; margin-top: 2px; }
+  .rq-item em { font-size: 11px; font-style: normal; color: #6b7583; margin-top: 3px; }
+
+  /* ================= 舞台 ================= */
+  .stage { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .phone { width: 375px; height: 812px; flex: none; background: var(--bg); border-radius: 38px;
+    border: 1px solid #2a313a; overflow: hidden; position: relative; box-shadow: 0 24px 70px rgba(0,0,0,.55); }
+
+  .phone[data-theme="A"] {
+    --bg:#FBF7F6; --surface:#FFFFFF; --surface-2:#FDFAF9;
+    --ink:#3A3134; --ink-2:#7C6E71; --ink-3:#ADA0A3;
+    --brand:#B4797C; --brand-2:#C99295; --brand-soft:#F6EBEB;
+    --line:#F0E5E5; --nick:#576B95;
+    --shadow:0 1px 2px rgba(58,49,52,.04), 0 6px 18px rgba(58,49,52,.05);
+    --hero:linear-gradient(135deg,#F7E7E4 0%,#FBF7F6 62%,#F3E6EE 100%);
+  }
+  .phone[data-theme="B"] {
+    --bg:#FCF9F4; --surface:#FFFFFF; --surface-2:#FDFBF7;
+    --ink:#3B342C; --ink-2:#7C7167; --ink-3:#ADA298;
+    --brand:#B08757; --brand-2:#C79A68; --brand-soft:#F7EFE2;
+    --line:#F0E7D9; --nick:#576B95;
+    --shadow:0 1px 2px rgba(59,52,44,.04), 0 6px 18px rgba(59,52,44,.05);
+    --hero:linear-gradient(135deg,#F6EBDC 0%,#FCF9F4 62%,#F3EDE0 100%);
+  }
+  .phone[data-theme="C"] {
+    --bg:#F7F8F4; --surface:#FFFFFF; --surface-2:#FAFBF7;
+    --ink:#333A33; --ink-2:#6E7A6E; --ink-3:#A2ABA1;
+    --brand:#7C8F7E; --brand-2:#95A796; --brand-soft:#EDF1EC;
+    --line:#E7EBE4; --nick:#576B95; --accent:#B87B62;
+    --shadow:0 1px 2px rgba(51,58,51,.04), 0 6px 18px rgba(51,58,51,.05);
+    --hero:linear-gradient(135deg,#E9EFE8 0%,#F7F8F4 62%,#F1E7E1 100%);
+  }
+  /* D 黛紫雾霭 */
+  .phone[data-theme="D"] {
+    --bg:#F6F4F8; --surface:#FFFFFF; --surface-2:#FBFAFC;
+    --ink:#33303B; --ink-2:#6D6779; --ink-3:#A7A1B2;
+    --brand:#7D6D95; --brand-2:#9C8CB2; --brand-soft:#EDE9F3;
+    --line:#E6E2ED; --nick:#576B95; --accent:#A98A63;
+    --shadow:0 1px 2px rgba(51,48,59,.04), 0 6px 18px rgba(51,48,59,.055);
+    --hero:linear-gradient(135deg,#EAE4F1 0%,#F6F4F8 62%,#EDE7F0 100%);
+  }
+  /* E 复古胶片棕 */
+  .phone[data-theme="E"] {
+    --bg:#F4F0E9; --surface:#FDFBF7; --surface-2:#F8F4EC;
+    --ink:#332D27; --ink-2:#6B6156; --ink-3:#9F9789;
+    --brand:#7B5F46; --brand-2:#9A7C5D; --brand-soft:#EDE5D7;
+    --line:#E5DCCB; --nick:#576B95; --accent:#6E7A5E;
+    --shadow:0 1px 2px rgba(51,45,39,.05), 0 6px 18px rgba(51,45,39,.06);
+    --hero:linear-gradient(135deg,#EDE3D4 0%,#F4F0E9 62%,#E7E0D0 100%);
+  }
+  /* F 雾蓝清透 */
+  .phone[data-theme="F"] {
+    --bg:#F2F6F8; --surface:#FFFFFF; --surface-2:#FAFCFD;
+    --ink:#2C343A; --ink-2:#64727C; --ink-3:#9EACB5;
+    --brand:#5C8296; --brand-2:#7BA0B2; --brand-soft:#E6EEF2;
+    --line:#E0E8EC; --nick:#576B95; --accent:#8E9E8A;
+    --shadow:0 1px 2px rgba(44,52,58,.04), 0 6px 18px rgba(44,52,58,.05);
+    --hero:linear-gradient(135deg,#E1ECF1 0%,#F2F6F8 62%,#E9EFF3 100%);
+  }
+  /* G 素墨轻奢 */
+  .phone[data-theme="G"] {
+    --bg:#F5F5F4; --surface:#FFFFFF; --surface-2:#FAFAF9;
+    --ink:#26282B; --ink-2:#63676D; --ink-3:#9DA1A7;
+    --brand:#4E545C; --brand-2:#767C85; --brand-soft:#ECEDEE;
+    --line:#E3E4E6; --nick:#576B95; --accent:#A08765;
+    --shadow:0 1px 2px rgba(38,40,43,.04), 0 6px 18px rgba(38,40,43,.055);
+    --hero:linear-gradient(135deg,#E9EAEB 0%,#F5F5F4 62%,#EFEEE9 100%);
+  }
+  /* G 素墨轻奢：圆角收紧、阴影几乎归零，靠 1px 描边承托卡片 */
+  .phone[data-theme="G"] .post,
+  .phone[data-theme="G"] .dcard,
+  .phone[data-theme="G"] .feat,
+  .phone[data-theme="G"] .strip { border-radius: 12px; box-shadow: none; }
+  .phone[data-theme="G"] .mood { border-radius: 6px; }
+  .phone[data-theme="G"] .btn,
+  .phone[data-theme="G"] .submit { border-radius: 8px; }
+
+  .screen { display: none; height: 100%; flex-direction: column; }
+  .screen.on { display: flex; }
+
+  .statusbar { height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px 0 26px; font-size: 13px; font-weight: 600; color: var(--ink);
+    font-variant-numeric: tabular-nums; }
+  .sb-right { display: flex; align-items: center; gap: 4px; opacity: .75; }
+
+  .navbar { height: 44px; flex: none; display: flex; align-items: center; padding: 0 14px; position: relative; }
+  .nav-title { position: absolute; left: 0; right: 0; text-align: center; font-size: 16px; font-weight: 600;
+    color: var(--ink); pointer-events: none; }
+  .nav-back { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .nav-action { margin-left: auto; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+
+  .body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 15px 90px; }
+  .body::-webkit-scrollbar { display: none; }
+
+  /* ================= 首页 · 情绪引导 ================= */
+  .greet { display: flex; align-items: flex-start; padding: 6px 4px 16px; }
+  .greet-text { flex: 1; min-width: 0; }
+  .greet-hi { font-size: 21px; font-weight: 600; color: var(--ink); letter-spacing: .2px; }
+  .greet-sub { font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+  .greet-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--brand-soft);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--brand); flex: none; }
+
+  .hero-card { height: 150px; border-radius: 16px; background: var(--hero); position: relative; overflow: hidden;
+    margin-bottom: 12px; }
+  .hero-txt { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); z-index: 3; max-width: 64%; }
+  .hero-t1 { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .hero-t2 { font-size: 12px; color: var(--ink-2); margin-top: 5px; }
+  .hero-art { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 104px; height: 104px;
+    border-radius: 50%; background: var(--brand); opacity: .13; }
+  .hero-art2 { position: absolute; right: 62px; top: 50%; margin-top: -34px; width: 60px; height: 60px;
+    border-radius: 17px; background: #fff; opacity: .78; transform: rotate(-14deg); }
+
+  .dots { position: absolute; left: 18px; top: 18px; display: flex; gap: 5px; z-index: 3; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); opacity: .7; }
+  .dot.on { background: var(--brand); width: 14px; border-radius: 3px; }
+
+  /* 功能入口 */
+  .feat-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .feat { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 4px 12px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+  .feat-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--brand-soft); display: flex;
+    align-items: center; justify-content: center; flex: none; }
+  .feat-t { font-size: 12px; font-weight: 500; color: var(--ink-2); text-align: center; line-height: 1.2; }
+
+  .strip { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 13px; box-shadow: var(--shadow); margin-bottom: 20px; cursor: pointer; }
+  .strip-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--brand-soft); display: flex;
+    align-items: center; justify-content: center; flex: none; }
+  .strip-t { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .strip-s { font-size: 10.5px; color: var(--ink-3); margin-top: 3px; }
+  .strip-arrow { margin-left: auto; color: var(--ink-3); font-size: 17px; line-height: 1; }
+
+  /* 文案区 */
+  .sec-head { padding: 0 3px 12px; display: flex; align-items: baseline; gap: 8px; }
+  .sec-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .sec-sub { font-size: 11.5px; color: var(--ink-3); }
+
+  .moods { display: flex; flex-wrap: wrap; margin: 0 0 13px; }
+  .mood { font-size: 12.5px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
+    padding: 7px 14px; border-radius: 999px; margin: 0 7px 8px 0; cursor: pointer; transition: all .16s ease; }
+  .mood.on { color: #fff; background: var(--brand); border-color: var(--brand); }
+
+  /* 文案卡片 */
+  .post { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px;
+    box-shadow: var(--shadow); margin-bottom: 11px; }
+  .post-head { display: flex; align-items: center; margin-bottom: 9px; }
+  .post-avatar { width: 38px; height: 38px; border-radius: 8px; background: var(--brand-soft); flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--brand); }
+  .post-nick { font-size: 14px; color: var(--nick); margin-left: 9px; }
+  .post-mood { margin-left: auto; font-size: 10.5px; color: var(--brand); background: var(--brand-soft);
+    padding: 4px 10px; border-radius: 999px; }
+  .post-text { font-size: 15px; color: #181818; line-height: 1.5; }
+  .post-text.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-more { font-size: 12.5px; color: var(--nick); margin-top: 5px; display: inline-block; }
+
+  .grid { display: grid; gap: 3px; margin-top: 10px; }
+  .grid.g3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.g2 { grid-template-columns: repeat(2, 1fr); }
+  .ph { width: 100%; aspect-ratio: 1/1; border-radius: 4px; background: var(--surface-2); position: relative; overflow: hidden; }
+  .ph::after { content: ''; position: absolute; inset: 0; opacity: .5; }
+  .ph.p1::after { background: linear-gradient(140deg,#E9D8D6,#D9C3C8); }
+  .ph.p2::after { background: linear-gradient(140deg,#DCE3DC,#C3D0C5); }
+  .ph.p3::after { background: linear-gradient(140deg,#E8E0D2,#D6C8B4); }
+  .ph.p4::after { background: linear-gradient(140deg,#DCD9E4,#C5C0D3); }
+  .ph.p5::after { background: linear-gradient(140deg,#E4DCE8,#D3C6DC); }
+  .ph.p6::after { background: linear-gradient(140deg,#D9E2E4,#BFCDD2); }
+  .ph.p7::after { background: linear-gradient(140deg,#EADFD6,#D8C6B6); }
+  .ph.p8::after { background: linear-gradient(140deg,#E3E5DA,#CBD0C0); }
+  .ph.p9::after { background: linear-gradient(140deg,#E6D9D4,#D2BFB6); }
+  .single { width: 62%; aspect-ratio: 3/4; border-radius: 6px; margin-top: 10px; position: relative; overflow: hidden; }
+  .single::after { content:''; position:absolute; inset:0; background: linear-gradient(150deg,#E4D9D6,#CDBFC4); }
+
+  .post-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 11px;
+    border-top: 1px solid var(--line); }
+  .meta-l { font-size: 11px; color: var(--ink-3); }
+  .meta-r { display: flex; gap: 12px; }
+  .meta-c { font-size: 11px; color: var(--ink-3); }
+  .post-actions { display: flex; gap: 9px; margin-top: 11px; }
+  .btn { flex: 1; height: 36px; border-radius: 11px; font-size: 13px; display: flex; align-items: center;
+    justify-content: center; gap: 5px; cursor: pointer; }
+  .btn.ghost { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+  .btn.solid { background: var(--brand); color: #fff; }
+
+  /* ================= 详情页 ================= */
+  .detail-body { padding: 0 15px 96px; }
+  .dcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+    box-shadow: var(--shadow); margin-bottom: 14px; }
+  .dlabel { font-size: 11px; color: var(--ink-3); letter-spacing: .04em; margin-bottom: 10px; }
+  .dtext { font-size: 16px; color: #181818; line-height: 1.65; }
+  .thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .thumbs .ph { border-radius: 5px; }
+  .dhint { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-2);
+    background: var(--brand-soft); border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  .dbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 15px 22px;
+    background: linear-gradient(180deg, rgba(255,255,255,0), var(--bg) 46%); display: flex; gap: 9px; }
+  .dbar .btn { height: 42px; font-size: 14px; }
+  .dhintbar { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-2);
+    background: var(--brand-soft); border-radius: 11px; padding: 10px 13px; margin-bottom: 12px; }
+
+  /* ================= 我的 ================= */
+  .me-top { background: var(--hero); padding: 10px 15px 26px; border-radius: 0 0 20px 20px; margin: 0 -15px 14px; }
+  .me-user { display: flex; align-items: center; gap: 12px; }
+  .me-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--surface);
+    display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 14px; flex: none;
+    box-shadow: 0 2px 10px rgba(58,49,52,.08); }
+  .me-nick { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .me-days { font-size: 11.5px; color: var(--ink-2); margin-top: 5px; }
+
+  .me-grid { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 15px 6px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .me-cell { flex: 1; text-align: center; cursor: pointer; }
+  .me-cell-ic { width: 38px; height: 38px; border-radius: 11px; background: var(--brand-soft); margin: 0 auto 7px;
+    display: flex; align-items: center; justify-content: center; }
+  .me-cell-t { font-size: 11.5px; color: var(--ink-2); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+    box-shadow: var(--shadow); margin-bottom: 14px; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .card-t { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+  .card-s { font-size: 11.5px; color: var(--ink-3); }
+  .flabel { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip { font-size: 12.5px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line);
+    padding: 7px 14px; border-radius: 999px; margin: 0 7px 8px 0; cursor: pointer; }
+  .chip.on { color: #fff; background: var(--brand); border-color: var(--brand); }
+  .ta { width: 100%; height: 92px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 12px; font-size: 13.5px; color: var(--ink); line-height: 1.55; resize: none; font-family: inherit; }
+  .ta::placeholder { color: var(--ink-3); }
+  .ta:empty::before { content: attr(data-ph); color: var(--ink-3); }
+  .counter { text-align: right; font-size: 10.5px; color: var(--ink-3); margin-top: 5px; }
+  .inp { width: 100%; height: 40px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0 12px; font-size: 13.5px; color: var(--ink); font-family: inherit; }
+  .inp::placeholder { color: var(--ink-3); }
+  .submit { width: 100%; height: 42px; border-radius: 12px; background: var(--brand); color: #fff; font-size: 14px;
+    font-weight: 500; display: flex; align-items: center; justify-content: center; margin-top: 16px; cursor: pointer;
+    border: none; font-family: inherit; }
+  .tip { text-align: center; font-size: 11px; color: var(--ink-3); margin-top: 9px; }
+
+  .fb { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .fb:last-child { border-bottom: none; }
+  .fb-head { display: flex; align-items: center; }
+  .fb-type { font-size: 10.5px; color: var(--brand); background: var(--brand-soft); padding: 4px 9px; border-radius: 6px; }
+  .fb-time { margin-left: auto; font-size: 10.5px; color: var(--ink-3); }
+  .fb-text { font-size: 13.5px; color: var(--ink); line-height: 1.55; margin-top: 8px; }
+  .fb-reply { background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: 9px; padding: 11px 12px;
+    margin-top: 9px; }
+  .fb-reply-l { font-size: 11.5px; font-weight: 600; color: var(--brand); margin-bottom: 5px; }
+  .fb-reply-t { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+  .empty { text-align: center; font-size: 13px; color: var(--ink-3); padding: 26px 0 8px; }
+  .more { text-align: center; font-size: 13px; color: var(--brand); padding: 14px 0 2px; cursor: pointer; }
+
+  /* ================= 底部 tab ================= */
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; background: rgba(255,255,255,.94);
+    backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; z-index: 20; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 10.5px; color: var(--ink-3); cursor: pointer; }
+  .tab.on { color: var(--brand); }
+  .tab.on svg { stroke: var(--brand); }
+  .tab svg { stroke: var(--ink-3); }
+
+  .home-bar { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); width: 134px; height: 5px;
+    border-radius: 3px; background: rgba(58,49,52,.22); z-index: 30; }
+
+  /* ================= 设计说明面板 ================= */
+  .notes { width: 100%; max-width: 720px; background: var(--panel-bg); border: 1px solid var(--panel-line);
+    border-radius: 16px; padding: 22px 24px; }
+  .notes h3 { font-size: 14.5px; font-weight: 600; color: #f2f4f7; margin-bottom: 4px; }
+  .notes .lead { font-size: 12.5px; color: var(--panel-dim); line-height: 1.65; margin-bottom: 16px; }
+  .nt-group { margin-bottom: 18px; }
+  .nt-title { font-size: 11px; letter-spacing: .08em; color: #6b7583; margin-bottom: 8px; }
+  .nt-row { display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid #242a32; font-size: 12.5px; line-height: 1.6; }
+  .nt-k { flex: none; width: 108px; color: #d3d9e0; font-weight: 500; }
+  .nt-v { flex: 1; color: #97a2b0; }
+  .nt-v b { color: #cfd6de; font-weight: 500; }
+  .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .sw { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8b95a3; }
+  .sw i { width: 22px; height: 22px; border-radius: 6px; display: block; border: 1px solid rgba(255,255,255,.12); }
+</style>
+</head>
+<body>
+
+<div class="review">
+  <div class="rv-head">
+    <span class="rv-title">朋友圈九宫格 · 整体 UI 重设计方案</span>
+    <span class="rv-sub">目标用户：18-40 岁女性用户群体 ｜ 产品属性：朋友圈文案分享工具 ｜ 演示数据，非真实业务</span>
+  </div>
+  <div class="rv-grid">
+    <div class="rv-group">
+      <div class="rv-label">主题风格</div>
+      <div class="rv-btns" id="themeBtns">
+        <button class="rv-btn on" data-t="A">A 裸粉雾感</button>
+        <button class="rv-btn" data-t="B">B 奶杏暖茶</button>
+        <button class="rv-btn" data-t="C">C 鼠尾草暖绿</button>
+        <button class="rv-btn" data-t="D">D 黛紫雾霭</button>
+        <button class="rv-btn" data-t="E">E 复古胶片棕</button>
+        <button class="rv-btn" data-t="F">F 雾蓝清透</button>
+        <button class="rv-btn" data-t="G">G 素墨轻奢</button>
+      </div>
+    </div>
+    <div class="rv-group">
+      <div class="rv-label">页面</div>
+      <div class="rv-btns" id="pageBtns">
+        <button class="rv-btn on" data-p="home">首页 · 文案流</button>
+        <button class="rv-btn" data-p="detail">文案详情（提案）</button>
+        <button class="rv-btn" data-p="my">我的 · 问题反馈</button>
+      </div>
+    </div>
+    <div class="rv-group">
+      <div class="rv-label">交互演示</div>
+      <div class="rv-btns">
+        <button class="rv-btn" id="toastDemo">点我：复制成功反馈</button>
+      </div>
+    </div>
+  </div>
+  <div class="rv-quick">
+    <div class="rq-title">七套配色 · 选型速查</div>
+    <div class="rq-grid">
+      <div class="rq-item"><i style="background:#B4797C"></i><b>A 裸粉雾感</b><span>亲和力最高 · 日常治愈向</span><em>18-28 学生 / 初入职场</em></div>
+      <div class="rq-item"><i style="background:#B08757"></i><b>B 奶杏暖茶</b><span>生活化温度 · 轻叙事日常</span><em>22-32 探店 / 自嘲幽默</em></div>
+      <div class="rq-item"><i style="background:#7C8F7E"></i><b>C 鼠尾草暖绿</b><span>自然高级 · 差异化最强</span><em>25-35 松弛生活向</em></div>
+      <div class="rq-item"><i style="background:#7D6D95"></i><b>D 黛紫雾霭</b><span>冷调高级 · 情绪内向</span><em>25-35 emo / 质感文案</em></div>
+      <div class="rq-item"><i style="background:#7B5F46"></i><b>E 复古胶片棕</b><span>港风怀旧 · 质感叙事</span><em>26-40 怀旧 / 老照片拼图</em></div>
+      <div class="rq-item"><i style="background:#5C8296"></i><b>F 雾蓝清透</b><span>清爽治愈 · 最不挑人</span><em>18-40 全人群通用</em></div>
+      <div class="rq-item"><i style="background:#4E545C"></i><b>G 素墨轻奢</b><span>极简高级 · 无色相干扰</span><em>30-40 职场 / 高级感</em></div>
+    </div>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="phone" data-theme="A" id="phone">
+
+    <!-- ================= 首页 ================= -->
+    <section class="screen on" id="scr-home">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="sb-right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.6 5.2 7.3a3.2 3.2 0 0 1 4.6 0L7.5 9.6Z"/><path d="M10.6 4.7a5.7 5.7 0 0 0-6.2 0L3 3.3a7.3 7.3 0 0 1 9 0l-1.4 1.4Z" opacity=".9"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="2.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6c1-.3 1.6-1 1.6-1.8s-.6-1.5-1.6-1.8Z" fill="currentColor" fill-opacity=".4"/></svg>
+        </span>
+      </div>
+      <div class="navbar"><div class="nav-title">朋友圈九宫格</div></div>
+
+      <div class="body">
+        <!-- 情绪引导 -->
+        <div class="greet">
+          <div class="greet-text">
+            <div class="greet-hi">今天想发点什么？</div>
+            <div class="greet-sub">挑一句心里话 · 配一张刚好的图</div>
+          </div>
+          <div class="greet-avatar">我</div>
+        </div>
+
+        <!-- 轮播 -->
+        <div class="hero-card">
+          <div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div>
+          <div class="hero-art"></div><div class="hero-art2"></div>
+          <div class="hero-txt">
+            <div class="hero-t1">周末去看海了吗</div>
+            <div class="hero-t2">精选旅行文案 · 一键复制配图</div>
+          </div>
+        </div>
+
+        <!-- 功能入口 -->
+        <div class="feat-row">
+          <div class="feat">
+            <div class="feat-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></div>
+            <div class="feat-t">九宫格切图</div>
+          </div>
+          <div class="feat">
+            <div class="feat-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg></div>
+            <div class="feat-t">自由拼图</div>
+          </div>
+          <div class="feat">
+            <div class="feat-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15h6M7 11h10"/></svg></div>
+            <div class="feat-t">台词拼图</div>
+          </div>
+          <div class="feat">
+            <div class="feat-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+            <div class="feat-t">生日日历</div>
+          </div>
+        </div>
+
+        <!-- 防折叠 -->
+        <div class="strip">
+          <div class="strip-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><path d="M12 3 4 6v6c0 4.4 3.4 8.2 8 9 4.6-.8 8-4.6 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <div><div class="strip-t">朋友圈防折叠</div><div class="strip-s">长文案完整展示</div></div>
+          <div class="strip-arrow">›</div>
+        </div>
+
+        <!-- 文案区 -->
+        <div class="sec-head">
+          <span class="sec-title">朋友圈文案</span>
+          <span class="sec-sub">选情绪 · 复制 · 存图</span>
+        </div>
+        <div class="moods">
+          <span class="mood on">治愈系</span><span class="mood">元气满满</span><span class="mood">氛围感</span>
+          <span class="mood">高级感</span><span class="mood">日常碎碎念</span><span class="mood">职场日常</span>
+          <span class="mood">旅行</span><span class="mood">emo</span>
+        </div>
+
+        <!-- 文案卡片 1 -->
+        <div class="post" data-go="detail">
+          <div class="post-head">
+            <div class="post-avatar">鹿</div>
+            <span class="post-nick">山野拾光</span>
+            <span class="post-mood">治愈系</span>
+          </div>
+          <div class="post-text clamp">风吹过的地方，都藏着温柔。慢慢来，比较快。</div>
+          <div class="post-more">全文</div>
+          <div class="grid g3">
+            <div class="ph p1"></div><div class="ph p2"></div><div class="ph p3"></div>
+            <div class="ph p4"></div><div class="ph p5"></div><div class="ph p6"></div>
+          </div>
+          <div class="post-meta">
+            <span class="meta-l">刚刚</span>
+            <span class="meta-r"><span class="meta-c">阅读 128</span><span class="meta-c">下载 46</span></span>
+          </div>
+          <div class="post-actions">
+            <div class="btn ghost" data-toast="已复制，去发圈吧">复制文案</div>
+            <div class="btn solid">保存配图</div>
+          </div>
+        </div>
+
+        <!-- 文案卡片 2 -->
+        <div class="post">
+          <div class="post-head">
+            <div class="post-avatar">鹿</div>
+            <span class="post-nick">山野拾光</span>
+            <span class="post-mood">高级感</span>
+          </div>
+          <div class="post-text">人间烟火气，最抚凡人心。</div>
+          <div class="single"></div>
+          <div class="post-meta">
+            <span class="meta-l">刚刚</span>
+            <span class="meta-r"><span class="meta-c">阅读 76</span><span class="meta-c">下载 31</span></span>
+          </div>
+          <div class="post-actions">
+            <div class="btn ghost" data-toast="已复制，去发圈吧">复制文案</div>
+            <div class="btn solid">保存配图</div>
+          </div>
+        </div>
+
+        <!-- 文案卡片 3 -->
+        <div class="post">
+          <div class="post-head">
+            <div class="post-avatar">鹿</div>
+            <span class="post-nick">山野拾光</span>
+            <span class="post-mood">日常碎碎念</span>
+          </div>
+          <div class="post-text clamp">今天也要好好吃饭好好睡觉呀，记得对自己好一点。</div>
+          <div class="grid g2">
+            <div class="ph p7"></div><div class="ph p8"></div>
+          </div>
+          <div class="post-meta">
+            <span class="meta-l">刚刚</span>
+            <span class="meta-r"><span class="meta-c">阅读 52</span><span class="meta-c">下载 12</span></span>
+          </div>
+          <div class="post-actions">
+            <div class="btn ghost" data-toast="已复制，去发圈吧">复制文案</div>
+            <div class="btn solid">保存配图</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab on" data-tab="home">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 10.5 12 4l8 6.5V20H4v-9.5Z"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="tab" data-tab="my">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-4 3.7-6 7.5-6s6.9 2 7.5 6"/></svg>
+          <span>我的</span>
+        </div>
+      </div>
+      <div class="home-bar"></div>
+    </section>
+
+    <!-- ================= 详情页（提案） ================= -->
+    <section class="screen" id="scr-detail">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="sb-right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.6 5.2 7.3a3.2 3.2 0 0 1 4.6 0L7.5 9.6Z"/><path d="M10.6 4.7a5.7 5.7 0 0 0-6.2 0L3 3.3a7.3 7.3 0 0 1 9 0l-1.4 1.4Z" opacity=".9"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="2.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6c1-.3 1.6-1 1.6-1.8s-.6-1.5-1.6-1.8Z" fill="currentColor" fill-opacity=".4"/></svg>
+        </span>
+      </div>
+      <div class="navbar">
+        <div class="nav-back" data-back="home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8"><path d="m14 6-6 6 6 6"/></svg>
+        </div>
+        <div class="nav-title">文案详情</div>
+      </div>
+      <div class="badge"></div>
+
+      <div class="body detail-body">
+        <div class="dhintbar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>
+          <span>已按 01–09 命名，相册选图顺序不会乱</span>
+        </div>
+        <div class="dcard">
+          <div class="dlabel">文案正文</div>
+          <div class="dtext">风吹过的地方，都藏着温柔。<br>慢慢来，比较快。<br>今天的风很轻，适合想一点远的事。</div>
+          <div class="post-actions" style="margin-top:14px">
+            <div class="btn ghost" data-toast="已复制，去发圈吧">复制文案</div>
+            <div class="btn solid" data-toast="已加入相册">保存文案图</div>
+          </div>
+        </div>
+
+        <div class="dcard">
+          <div class="dlabel">配套图片 · 9 张</div>
+          <div class="thumbs">
+            <div class="ph p1"></div><div class="ph p2"></div><div class="ph p3"></div>
+            <div class="ph p4"></div><div class="ph p5"></div><div class="ph p6"></div>
+            <div class="ph p7"></div><div class="ph p8"></div><div class="ph p9"></div>
+          </div>
+          <div class="post-actions">
+            <div class="btn ghost">预览全部</div>
+            <div class="btn solid" data-toast="已加入相册">保存全部 9 张</div>
+          </div>
+        </div>
+
+        <div class="dcard">
+          <div class="dlabel">相似情绪</div>
+          <div class="chips" style="margin-bottom:0">
+            <span class="chip on">治愈系</span><span class="chip">温柔絮语</span><span class="chip">松弛感</span><span class="chip">慢生活</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dbar">
+        <div class="btn ghost" data-toast="已复制，去发圈吧">复制文案</div>
+        <div class="btn solid" data-toast="已加入相册">保存全部配图</div>
+      </div>
+      <div class="home-bar"></div>
+    </section>
+
+    <!-- ================= 我的 ================= -->
+    <section class="screen" id="scr-my">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="sb-right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.6 5.2 7.3a3.2 3.2 0 0 1 4.6 0L7.5 9.6Z"/><path d="M10.6 4.7a5.7 5.7 0 0 0-6.2 0L3 3.3a7.3 7.3 0 0 1 9 0l-1.4 1.4Z" opacity=".9"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="2.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="currentColor"/><path d="M22.4 4.2v3.6c1-.3 1.6-1 1.6-1.8s-.6-1.5-1.6-1.8Z" fill="currentColor" fill-opacity=".4"/></svg>
+        </span>
+      </div>
+      <div class="navbar"><div class="nav-title">我的</div></div>
+
+      <div class="body">
+        <div class="me-top">
+          <div class="me-user">
+            <div class="me-avatar">我</div>
+            <div>
+              <div class="me-nick">Hi，小满</div>
+              <div class="me-days">已经陪伴你走过 128 天</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="me-grid">
+          <div class="me-cell">
+            <div class="me-cell-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><path d="M4 5h16v12H9l-5 4V5Z"/></svg></div>
+            <div class="me-cell-t">我要留言</div>
+          </div>
+          <div class="me-cell">
+            <div class="me-cell-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><path d="M20 4H4v13h4l2 4 4-4h6V4Z"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <div class="me-cell-t">意见反馈</div>
+          </div>
+          <div class="me-cell">
+            <div class="me-cell-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><path d="m12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6.1L12 16.8 6.7 19.7l1.1-6.1L3.4 9.4l6-.8L12 3Z"/></svg></div>
+            <div class="me-cell-t">赏好评</div>
+          </div>
+          <div class="me-cell">
+            <div class="me-cell-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.6"><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.3 10.7 7.4-3.4M8.3 13.3l7.4 3.4"/></svg></div>
+            <div class="me-cell-t">分享</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-t">问题反馈</span>
+            <span class="card-s">你的每条反馈我们都会看</span>
+          </div>
+          <div class="flabel">反馈类型</div>
+          <div class="chips">
+            <span class="chip on">问题</span><span class="chip">建议</span><span class="chip">其他</span>
+          </div>
+          <div class="flabel">问题描述</div>
+          <div class="ta" contenteditable="true" data-ph="请描述你遇到的问题或建议"></div>
+          <div class="counter">0/500</div>
+          <div class="flabel" style="margin-top:12px">联系方式（选填）</div>
+          <input class="inp" placeholder="微信号或手机号，方便我们回复你">
+          <button class="submit" data-toast="反馈已提交，谢谢你">提交反馈</button>
+          <div class="tip">提交后可在下方查看回复</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-t">我的反馈</span>
+            <span class="card-s">共 3 条</span>
+          </div>
+          <div class="fb">
+            <div class="fb-head"><span class="fb-type">建议</span><span class="fb-time">2026-11-28 10:24</span></div>
+            <div class="fb-text">希望能多加一些适合中秋的文案，节日前后特别需要。</div>
+            <div class="fb-reply">
+              <div class="fb-reply-l">官方回复</div>
+              <div class="fb-reply-t">收到啦，节日专题已经排进这周的更新计划，很快上线。</div>
+            </div>
+          </div>
+          <div class="fb">
+            <div class="fb-head"><span class="fb-type">问题</span><span class="fb-time">2026-11-20 19:02</span></div>
+            <div class="fb-text">保存配图的时候偶尔会失败，要点两次才能存下来。</div>
+          </div>
+          <div class="fb">
+            <div class="fb-head"><span class="fb-type">建议</span><span class="fb-time">2026-11-12 08:47</span></div>
+            <div class="fb-text">文案能不能按「今天的心情」来分类？现在翻得有点费劲。</div>
+          </div>
+          <div class="more">加载更多</div>
+        </div>
+
+        <div style="text-align:center;font-size:11px;color:var(--ink-3);padding:6px 0 20px">版本 1.0.0</div>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab" data-tab="home">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 10.5 12 4l8 6.5V20H4v-9.5Z"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="tab on" data-tab="my">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-4 3.7-6 7.5-6s6.9 2 7.5 6"/></svg>
+          <span>我的</span>
+        </div>
+      </div>
+      <div class="home-bar"></div>
+    </section>
+  </div>
+
+  <!-- ================= 设计说明 ================= -->
+  <aside class="notes" id="notes"></aside>
+</div>
+
+<script>
+const PHONE = document.getElementById('phone');
+const NOTES = document.getElementById('notes');
+
+const THEMES = {
+  A: {
+    name: 'A · 裸粉雾感',
+    lead: '以「豆沙玫瑰 + 暖白」构建低饱和女性化主题。粉色经过降彩度处理（#B4797C），保留温度但不甜腻，避免落入廉价糖果色的观感。适合内容以日常、治愈、氛围为主的用户群。',
+    swatches: [['#FBF7F6','背景'],['#FFFFFF','卡片'],['#B4797C','主色'],['#F6EBEB','浅底'],['#3A3134','正文'],['#576B95','昵称']],
+    groups: [
+      ['主题风格', '温柔、安静、有呼吸感。所有装饰都退到内容后面——卡片纯白无渐变，靠留白和 14px 圆角建立秩序，视觉重量全部留给文案本身。'],
+      ['色彩决策', '粉色是女性用户的高亲和色，但高饱和粉会显廉价。用 #B4797C（灰调玫瑰）替代：色相保留，温度降低。辅色仅出现在情绪标签、按钮和图标，不铺大面积。'],
+      ['布局决策', '首屏用一句「今天想发点什么？」替代产品标题，把用户从「找工具」切换到「发圈」的心智。四个功能入口收成一行图标格并压到 62px 高，把首屏下半部分完整让给文案流——用户是为了文案来的，工具只是备选。'],
+      ['交互决策', '情绪标签（治愈系/氛围感/高级感）替代冷冰冰的分类名——用户不是按类目检索，是按心情挑。点击卡片进详情，可一次「复制文案 + 存全部配图」，缩短成圈路径。'],
+      ['文案区形态', '保留真实朋友圈规则：头像方形小圆角、昵称微信蓝 #576B95、正文 15px/1.5 行高、多图 3 列方格、最多 9 张。用户预览到的就是发出去的样子。'],
+      ['反馈区形态', '表单文案改成「你的每条反馈我们都会看」，比「问题反馈」更能降低用户提意见的心理门槛。列表不显示状态标签，回复是否展示交由后台字段控制。']
+    ]
+  },
+  B: {
+    name: 'B · 奶杏暖茶',
+    lead: '以「焦糖奶杏 + 米白」构建生活化温度。主色 #B08757 是低饱和棕杏，不是橘红——刻意避开高饱和暖橙，避免用户此前否掉的「橘红 AI 味」。整体像下午三点的窗边，亲切但不甜。',
+    swatches: [['#FCF9F4','背景'],['#FFFFFF','卡片'],['#B08757','主色'],['#F7EFE2','浅底'],['#3B342C','正文'],['#576B95','昵称']],
+    groups: [
+      ['主题风格', '温暖但不甜腻的日常感。适合自嘲式幽默文案、探店打卡、生活碎片这类"轻叙事"内容占比高的内容库。'],
+      ['色彩决策', '暖杏色在中文语境里有"食物、踏实、被照顾"的联想，比粉色更中性、比灰色更有温度。饱和度压到 45% 以下，保证长时间浏览不刺眼。'],
+      ['布局决策', '与 A 相同骨架，仅换色——保证方案可比。暖白背景让纯白卡片边界更柔和，页面整体密度更低，留白更大，给长文案更多呼吸空间。'],
+      ['交互决策', '同样主张「情绪优先」的信息架构：情绪标签用主色描边而非填充，视觉噪声更低；文案卡片右下角保留阅读/下载次数，体现"这条内容有热度"的社交暗示。'],
+      ['文案区形态', '正文行高 1.65（略大于 A），因为暖色长文案更易读累；保持朋友圈真实排版规范不打折。'],
+      ['反馈区形态', '表单与 A 同构，配色随主题。类型选择用浅杏底色胶囊，主按钮实底焦糖杏，按下反馈用透明度变化而非位移，保持轻快。']
+    ]
+  },
+  C: {
+    name: 'C · 鼠尾草暖绿',
+    lead: '以「鼠尾草绿 + 陶土点缀」构建自然高级感。主色 #7C8F7E 是灰调绿，低饱和、不甜不俗；陶土 #B87B62 只用于极小面积的点缀（图标、强调），承担"温度"而不承担"甜度"。',
+    swatches: [['#F7F8F4','背景'],['#FFFFFF','卡片'],['#7C8F7E','主色'],['#EDF1EC','浅底'],['#B87B62','点缀'],['#333A33','正文']],
+    groups: [
+      ['主题风格', '松弛、有呼吸感的高级感。绿调是当前女性向产品里少见的性别中性色，差异化最强，也最不像"粉红少女感"，能覆盖 30+ 职场用户。'],
+      ['色彩决策', '绿 ≠ 生硬。这套用低饱和鼠尾草而非正绿，叠加米白背景后呈现"亚麻布"质感。陶土色承担暖度，但用量控制在 5% 以下。'],
+      ['布局决策', '骨架同 A/B。绿色背景下纯白卡片的边界更清晰，1px 描边（#E7EBE4）替代阴影承托卡片，避免"灰绿+白"发闷。'],
+      ['交互决策', '因为底色偏冷，复制成功反馈用陶土色而非绿色做确认，形成"完成"的正向提示；主操作仍为绿色实底，保证唯一主色。'],
+      ['文案区形态', '配图占位用莫兰迪色阶（灰绿/灰粉/米杏），暗示真实配图的整体色调倾向，避免出现高饱和撞色破坏整体调性。'],
+      ['反馈区形态', '「反馈」区刻意做得最安静：无红色必填星号、无进度状态色，纯中性色。强调"这里安全、可以说话"。']
+    ]
+  },
+  D: {
+    name: 'D · 黛紫雾霭',
+    lead: '以「灰调黛紫 + 雾紫白」构建冷调高级感。主色 #7D6D95 是压掉彩度的紫，不是少女紫的甜，而是雾里透出的一点冷。适合「高级感 / emo / 独处时刻」这类内向型内容，也最能覆盖 25-35 岁偏爱克制的女性用户。',
+    swatches: [['#F6F4F8','背景'],['#FFFFFF','卡片'],['#7D6D95','主色'],['#EDE9F3','浅底'],['#33303B','正文'],['#A98A63','点缀']],
+    groups: [
+      ['主题风格', '冷、静、有距离感的高级。紫色在小程序里极度稀缺，看到第一眼就能和满屏的粉色模板区分开，用户会觉得"这个产品不太一样"。'],
+      ['色彩决策', '紫的彩度必须压到 25% 以下，否则会跳向"霓虹紫/二次元"的廉价感。#7D6D95 保留紫相、把饱和和明度都收住，配雾紫白背景呈"晨雾"质感。点缀色用哑光金 #A98A63，只出现在图标与提示条上，负责"精致"而不负责"甜"。'],
+      ['布局决策', '骨架同 A/B/C，保证七套方案横向可比。在冷紫底上纯白卡片的边界最清晰，因此这套把 1px 描边（#E6E2ED）作为主要承托结构，阴影几乎不可见——冷色用描边，暖色用阴影。'],
+      ['交互决策', '情绪标签用紫底浅字胶囊，与主按钮的紫实底拉开一个层级，避免"点哪都一样"；复制成功反馈沿用"已复制，去发圈吧"的拟人文案，保持情绪一致性。'],
+      ['文案区形态', '昵称仍用微信原生蓝 #576B95 —— 这是「真实朋友圈」的锚点，模拟用户真实朋友圈。紫色只属于产品本身，不侵入朋友圈规则，避免出戏。'],
+      ['反馈区形态', '反馈区延续冷调：输入框、胶囊、列表全部低饱和紫灰。冷紫本身就是"安全、克制、不会被评判"的视觉暗示，比任何文案都直接。']
+    ]
+  },
+  E: {
+    name: 'E · 复古胶片棕',
+    lead: '以「深棕褐 + 奶油米白」构建港风胶片感。主色 #7B5F46 是压暗后的棕，像旧照片的边角和咖啡馆的木头。与 B 的暖杏相比，这套更沉、更旧、更有年代感，对应"翻出老照片配一段回忆"的发圈场景。',
+    swatches: [['#F4F0E9','背景'],['#FDFBF7','卡片'],['#7B5F46','主色'],['#EDE5D7','浅底'],['#332D27','正文'],['#6E7A5E','点缀']],
+    groups: [
+      ['主题风格', '复古、怀旧、有质感的文艺。适合怀旧文案、老照片九宫格、复古港风内容，也天然匹配"九宫格拼图"这个核心功能——拼旧图本身就是复古行为。'],
+      ['色彩决策', '棕色最有"实物感"，但必须避开焦糖和橙红这条线（用户已否掉橘红 AI 味）。做法是：色相压在 25-30 度的深棕区，明度压到 45% 以下，饱和度 35% 左右，得到"可可/咖啡"而非"焦糖/橙"。'],
+      ['布局决策', '卡片底色不用纯白而用 #FDFBF7（微黄的奶油白），这样卡片和背景 #F4F0E9 之间形成"纸叠纸"的层次，阴影用带暖的 rgba(51,45,39,.06)，边缘出现自然的旧纸感。'],
+      ['交互决策', '点缀色选橄榄绿 #6E7A5E，只用在成功提示和"我的"页头像上。这是港风配色里经典的"棕+橄榄绿"组合，能在暖色堆里制造一处清醒，避免整屏发闷。'],
+      ['文案区形态', '配图占位换成暖胶片色阶（棕/米/卡其），暗示"老照片"的方向；正文仍保持 15px/1.5 的朋友圈真实排版，不因为复古调性牺牲可读性。'],
+      ['反馈区形态', '反馈区是这套里最需要克制的位置——怀旧容易显得"过时"或"难接近"。因此表单文案仍用"你的每条反馈我们都会看"，主按钮深棕实底，稳且不打扰。']
+    ]
+  },
+  F: {
+    name: 'F · 雾蓝清透',
+    lead: '以「雾霾蓝 + 清透白」构建清爽治愈感。主色 #5C8296 是带灰的蓝，像雨后或清晨的窗，是七套里明度最高、视觉压力最小的一套。适合夏日、旅行、治愈系文案，也最不挑人。',
+    swatches: [['#F2F6F8','背景'],['#FFFFFF','卡片'],['#5C8296','主色'],['#E6EEF2','浅底'],['#2C343A','正文'],['#8E9E8A','点缀']],
+    groups: [
+      ['主题风格', '清、透、干净。是"降低疲惫感"的一套：蓝绿调在长时间阅读时对比度舒适、不刺眼，适合用户晚上躺着挑文案的场景。'],
+      ['色彩决策', '蓝要避免"科技蓝/APP 蓝"的高饱和感，方法是加入灰（#5C8296 饱和度仅 38%）并把背景推到近白冷调，形成雾感。点缀色用灰绿 #8E9E8A 承接"完成"类反馈，暗示"成了"而不抢主色。'],
+      ['布局决策', '这套首屏最通透，因为冷色本身不抢注意力。文案卡片与背景的明度差只有 3-4%，因此靠 1px 描边（#E0E8EC）而非阴影分层，让界面显得更轻。'],
+      ['交互决策', '功能入口图标用线性描边而非实心块，清爽感来自"少色块"。轮播图装饰改为大圆形低透明度（opacity .13）铺在右侧，不压文字。'],
+      ['文案区形态', '昵称用微信原生蓝 #576B95 —— 注意它和本套主色同属冷色系，但明度更亮、饱和更纯，所以不会和主色混淆，两层蓝各司其职。'],
+      ['反馈区形态', '清透调性下，反馈区保留最大留白和最浅边框。列表条目之间靠 1px 线分隔，不加底色块——让"这是给我看的安静角落"的感觉更明确。']
+    ]
+  },
+  G: {
+    name: 'G · 素墨轻奢',
+    lead: '以「石墨灰 + 冷白」构建极简高级感。主色 #4E545C 是带一点冷调的深灰，接近"素墨"。这是七套里唯一几乎无色相的一套，靠层次、留白和字重建立品质感，覆盖 30+ 职场女性的"高级感"需求。',
+    swatches: [['#F5F5F4','背景'],['#FFFFFF','卡片'],['#4E545C','主色'],['#ECEDEE','浅底'],['#26282B','正文'],['#A08765','香槟金']],
+    groups: [
+      ['主题风格', '克制、冷静、有质感。极端版的高级感——去掉一切颜色干扰，让文字和图片成为唯一的主角。适合"高级感 / 极简 / 质感生活"这类文案。'],
+      ['色彩决策', '灰不是"没有设计"，而是把质感转移到对比度上：深灰 #26282B 正文 + 冷白卡片 + 极浅描边，三级灰阶就够撑起整个界面。仅保留一抹香槟金 #A08765，用在成功提示这类极少数位置，暗示"轻奢"。'],
+      ['布局决策', '这套刻意把圆角从 16px 收到 12px、阴影降到几乎为零，卡片边界全靠 1px 线。直角感 + 无阴影是"轻奢"的视觉公式。次要信息（情绪标签、计数、说明文字）的字号与色阶全部压低一档，只有昵称保留微信蓝这个唯一的彩色锚点，减少视觉噪声。'],
+      ['交互决策', '主按钮用深灰实底而非彩色实底——在极简体系里，唯一的"重"就是主操作本身，一眼可辨。文案卡片右下角保留"阅读 N / 下载 N"，用极小字号弱化存在感。'],
+      ['文案区形态', '真实朋友圈规范一条不动：昵称微信蓝 #576B95 在灰调界面里反而成为最亮的一点，起到"这是一条真实朋友圈"的锚定作用，不违和反而更可信。'],
+      ['反馈区形态', '这是七套里反馈区最"正式"的一套：无插画、无装饰色、纯结构化表单，传达"这里是个规范的地方"。对高年龄层用户来说比任何花哨设计都更容易建立信任。']
+    ]
+  }
+};
+
+function renderNotes(key) {
+  const t = THEMES[key];
+  let html = `<h3>${t.name} · 设计决策与用户群体的对应关系</h3><div class="lead">${t.lead}</div>`;
+  html += `<div class="nt-group"><div class="nt-title">色板</div><div class="swatch-row">`;
+  t.swatches.forEach(s => { html += `<span class="sw"><i style="background:${s[0]}"></i>${s[1]} ${s[0]}</span>`; });
+  html += `</div></div>`;
+  t.groups.forEach(g => {
+    html += `<div class="nt-group"><div class="nt-title">${g[0]}</div><div class="nt-row"><div class="nt-k">设计决策</div><div class="nt-v">${g[1]}</div></div></div>`;
+  });
+  html += `<div class="nt-group"><div class="nt-title">共同约束（七套方案一致遵守）</div>
+    <div class="nt-row"><div class="nt-k">不变项</div><div class="nt-v">朋友圈展示规范（头像 80rpx 方圆角 / 昵称微信蓝 #576B95 / 正文 30rpx·1.5 行高 / 3 列每格 156rpx / 最多 9 张）· 分类换行展示 · 阅读与下载次数 · 底部双 tab「首页 / 我的」· 产品名「朋友圈九宫格」</div></div>
+    <div class="nt-row"><div class="nt-k">刻意不做</div><div class="nt-v">不用橘红/橙/珊瑚色系；不用大面积渐变、高光边、双层投影堆砌；不用装饰性英文标签；不做糖果色卡通感；不把功能入口做成视觉焦点</div></div>
+    <div class="nt-row"><div class="nt-k">待确认</div><div class="nt-v">详情页为新增交互提案（原产品没有独立详情页）。若不采纳，首页「保存配图」仍可保持当前的一键逻辑，其余视觉方案不受影响</div></div>
+    </div>`;
+  NOTES.innerHTML = html;
+}
+
+function setTheme(key) {
+  PHONE.dataset.theme = key;
+  document.querySelectorAll('#themeBtns .rv-btn').forEach(b => b.classList.toggle('on', b.dataset.t === key));
+  renderNotes(key);
+}
+
+function setPage(key) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + key));
+  document.querySelectorAll('#pageBtns .rv-btn').forEach(b => b.classList.toggle('on', b.dataset.p === key));
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === key));
+}
+
+document.getElementById('themeBtns').addEventListener('click', e => {
+  const b = e.target.closest('.rv-btn'); if (b) setTheme(b.dataset.t);
+});
+document.getElementById('pageBtns').addEventListener('click', e => {
+  const b = e.target.closest('.rv-btn'); if (b) setPage(b.dataset.p);
+});
+document.getElementById('toastDemo').addEventListener('click', () => showToast('已复制，去发圈吧'));
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tab');
+  if (t) { setPage(t.dataset.tab); return; }
+  const back = e.target.closest('[data-back]');
+  if (back) { setPage(back.dataset.back); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { setPage(go.dataset.go); return; }
+  const mood = e.target.closest('.mood');
+  if (mood) { mood.parentElement.querySelectorAll('.mood').forEach(m => m.classList.remove('on')); mood.classList.add('on'); return; }
+  const chip = e.target.closest('.chip');
+  if (chip) { chip.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); chip.classList.add('on'); return; }
+  const tt = e.target.closest('[data-toast]');
+  if (tt) { showToast(tt.dataset.toast); return; }
+});
+
+function showToast(text) {
+  let el = document.getElementById('__toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = '__toast';
+    el.style.cssText = 'position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(40,34,36,.9);color:#fff;font-size:13px;padding:11px 18px;border-radius:12px;z-index:99;opacity:0;transition:opacity .22s ease;backdrop-filter:blur(6px);max-width:260px;text-align:center;line-height:1.5';
+    document.getElementById('phone').appendChild(el);
+  }
+  el.textContent = text;
+  el.style.opacity = '1';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+}
+
+setTheme('A');
+</script>
+</body>
+</html>

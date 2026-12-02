@@ -1,4 +1,5 @@
 const NSFW = require('../../../utils/nsfw.js');
+const { markSharedToday, guardDownload } = require('../../../utils/share-gate');
 
 Page({
     data: {
@@ -122,12 +123,15 @@ Page({
         });
     },
 
-    saveAll() {
+    async saveAll() {
         const imagesToSave = this.data.images.filter(img => img !== '');
         if (imagesToSave.length === 0) {
             wx.showToast({ title: '没有可保存的图片', icon: 'none' });
             return;
         }
+
+        const allowed = await guardDownload();
+        if (!allowed) return;
 
         wx.showLoading({ title: '保存中...' });
         this.saveImagesSequentially(imagesToSave);
@@ -202,5 +206,24 @@ Page({
                 }
             }
         });
+    },
+
+    onShareAppMessage() {
+        markSharedToday();
+        return {
+            title: '朋友圈九宫格 - 发圈素材一次搞定',
+            desc: '精选文案一键复制，九宫格切图、拼图配图轻松完成。',
+            path: '/pages/index/index',
+            imageUrl: '/images/icon/分享.svg'
+        };
+    },
+
+    onShareTimeline() {
+        markSharedToday();
+        return {
+            title: '朋友圈九宫格 - 发圈素材一次搞定',
+            query: 'from=timeline',
+            imageUrl: '/images/icon/分享.svg'
+        };
     }
 });

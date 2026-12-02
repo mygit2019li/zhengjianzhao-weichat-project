@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>朋友圈九宫格 · 克制质感配色方案</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #14161b; color: #e8eaf0;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; padding: 32px 20px 60px;
+}
+.demo-head { text-align: center; margin-bottom: 22px; }
+.demo-head h1 { font-size: 20px; font-weight: 600; letter-spacing: .5px; }
+.demo-head p { font-size: 13px; color: #7d8492; margin-top: 8px; }
+.switcher { display: flex; gap: 10px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
+.switcher button {
+  font-family: inherit; cursor: pointer; border: 1px solid #303541;
+  background: #1c1f26; color: #a8aeba; padding: 10px 18px;
+  border-radius: 8px; font-size: 13px; font-weight: 500; transition: .2s;
+}
+.switcher button:hover { border-color: #4a5261; color: #e8eaf0; }
+.switcher button.active { background: #e8eaf0; color: #14161b; border-color: #e8eaf0; font-weight: 600; }
+.scheme-note { font-size: 13px; color: #9aa1ae; margin-bottom: 18px; text-align: center; max-width: 460px; line-height: 1.6; min-height: 40px; }
+.scheme-note b { color: #e8eaf0; font-weight: 600; }
+
+/* ============ 手机 ============ */
+.phone {
+  width: 390px; border-radius: 36px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 10px #23262e, 0 0 0 11px #343945;
+  background: var(--bg); transition: background .3s;
+}
+
+/* ====== I 石墨蓝（默认）====== */
+.phone {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #1c2833; --ink-2: #5c6b7a; --ink-3: #93a0ad;
+  --brand: #2c4a63; --brand-soft: #e9eff4; --brand-ink: #fff;
+  --line: #e5ebf0;
+  --shadow: 0 2px 10px rgba(28,40,51,.05);
+  --radius: 12px;
+  --nick: #576b95;
+  --tag-bg: #eef2f6;
+}
+/* ====== J 墨黑 ====== */
+.phone[data-theme="J"] {
+  --bg: #f7f7f7;
+  --surface: #ffffff;
+  --ink: #111111; --ink-2: #555555; --ink-3: #9a9a9a;
+  --brand: #1a1a1a; --brand-soft: #f0f0f0; --brand-ink: #fff;
+  --line: #e7e7e7;
+  --shadow: 0 1px 8px rgba(0,0,0,.05);
+  --radius: 8px;
+  --nick: #576b95;
+  --tag-bg: #f0f0f0;
+}
+/* ====== K 松绿 ====== */
+.phone[data-theme="K"] {
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --ink: #1b2b25; --ink-2: #5a6b63; --ink-3: #96a49d;
+  --brand: #2f6b5f; --brand-soft: #e8f0ec; --brand-ink: #fff;
+  --line: #e2eae6;
+  --shadow: 0 2px 10px rgba(27,43,37,.05);
+  --radius: 12px;
+  --nick: #576b95;
+  --tag-bg: #edf3ef;
+}
+
+.screen { position: relative; background: var(--bg); }
+
+/* 状态栏 / 标题栏 */
+.statusbar {
+  height: 30px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; font-size: 11px; font-weight: 600; color: var(--ink);
+}
+.statusbar .icons { letter-spacing: 2px; }
+.titlebar {
+  height: 44px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .5px;
+  border-bottom: 1px solid var(--line); background: var(--surface);
+}
+
+/* Banner */
+.banner { height: 146px; margin: 12px 12px 0; border-radius: var(--radius); overflow: hidden; position: relative; box-shadow: var(--shadow); }
+.banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.38)); }
+.banner-tag { position: absolute; left: 16px; bottom: 14px; z-index: 2; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+
+.body { padding: 12px 12px 20px; }
+
+/* 卡片：纯色 + 极淡边框 + 单层淡投影。无渐变、无高光边 */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* 两张主功能卡横向并排 */
+.primary { display: flex; gap: 10px; margin-top: 4px; }
+.fcard { flex: 1; min-height: 126px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.fcard .t { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.fcard .s { font-size: 10px; color: var(--ink-3); margin-top: 5px; }
+.fcard .thumb { position: absolute; right: 12px; bottom: 12px; width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+
+/* 次卡 */
+.secondary { display: flex; gap: 10px; margin-top: 10px; }
+.sec-card { flex: 1; min-height: 66px; padding: 11px 12px; display: flex; align-items: center; gap: 10px; }
+.sec-icon {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  background: var(--brand-soft); display: flex; align-items: center; justify-content: center;
+}
+.sec-icon svg { width: 17px; height: 17px; stroke: var(--brand); fill: none; stroke-width: 1.8; }
+.sec-card .t { font-size: 12px; font-weight: 600; color: var(--ink); }
+.sec-card .s { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+
+/* 防折叠横条 */
+.antifold { margin-top: 10px; min-height: 58px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
+.antifold .at { font-size: 13px; font-weight: 600; color: var(--ink); }
+.antifold .as { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+.antifold .arrow { margin-left: auto; color: var(--ink-3); font-size: 20px; }
+
+/* 文案区 */
+.copy-section { margin-top: 15px; border-radius: var(--radius); overflow: hidden; }
+.sec-heading { padding: 14px 14px 11px; border-bottom: 1px solid var(--line); }
+.sec-heading .h { font-size: 15px; font-weight: 700; color: var(--ink); }
+.sec-heading .d { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+.tags { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.tag { padding: 6px 13px; border-radius: 16px; font-size: 11px; color: var(--ink-2); background: var(--tag-bg); }
+.tag.on { background: var(--brand); color: var(--brand-ink); font-weight: 500; }
+
+/* 朋友圈卡片 */
+.moment { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--line); }
+.avatar { width: 38px; height: 38px; border-radius: 5px; flex-shrink: 0; background: linear-gradient(135deg,#d9dee8,#b9c2d2); }
+.nick { font-size: 12px; font-weight: 500; color: var(--nick); margin-bottom: 5px; }
+.mtext { font-size: 13px; color: var(--ink); line-height: 1.55; }
+.more { font-size: 13px; color: var(--nick); margin-top: 2px; }
+.nine { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; width: 216px; margin-top: 10px; }
+.nine img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.mfoot { display: flex; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); gap: 8px; }
+.time { font-size: 10px; color: var(--ink-3); margin-right: auto; }
+
+/* 按钮：纯色，无渐变、无内高光，只靠按压反馈 */
+.btn { font-family: inherit; cursor: pointer; padding: 7px 15px; border-radius: 7px; font-size: 11px; font-weight: 500; transition: opacity .15s, background .15s; border: 1px solid transparent; }
+.btn:active { opacity: .82; }
+.btn-ghost { background: var(--tag-bg); color: var(--ink-2); }
+.btn-primary { background: var(--brand); color: var(--brand-ink); }
+
+.tabbar {
+  height: 50px; display: flex; align-items: center; justify-content: space-around;
+  font-size: 10px; color: var(--ink-3); border-top: 1px solid var(--line); background: var(--surface);
+}
+.tabbar .on { color: var(--brand); font-weight: 600; }
+.tabbar .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tabbar .dot { width: 18px; height: 18px; border-radius: 5px; border: 1.8px solid currentColor; }
+.hint { font-size: 11px; color: #6f7787; margin-top: 22px; text-align: center; line-height: 1.7; }
+.hint .em { color: #b9c0cc; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="demo-head">
+  <h1>朋友圈九宫格 · 克制质感配色</h1>
+  <p>去掉橘红与过度特效。纯色卡面、单一冷色强调、一层淡投影。</p>
+</div>
+
+<div class="switcher">
+  <button class="active" data-t="I">I · 石墨蓝</button>
+  <button data-t="J">J · 墨黑</button>
+  <button data-t="K">K · 松绿</button>
+</div>
+
+<div class="scheme-note" id="note"></div>
+
+<div class="phone" id="phone" data-theme="I">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ᯤ ▰</span></div>
+    <div class="titlebar">朋友圈九宫格</div>
+
+    <div class="banner">
+      <img src="../images/home/hero.jpg" alt="banner">
+      <div class="banner-tag">发圈素材 · 一次搞定</div>
+    </div>
+
+    <div class="body">
+      <div class="primary">
+        <div class="card fcard">
+          <div><div class="t">九宫格切图</div><div class="s">一键切九宫格</div></div>
+          <img class="thumb" src="../images/home/card-bg-real.jpg" alt="">
+        </div>
+        <div class="card fcard">
+          <div><div class="t">自由拼图</div><div class="s">多图排版加字</div></div>
+          <img class="thumb" src="../images/home/card-id-real.jpg" alt="">
+        </div>
+      </div>
+
+      <div class="secondary">
+        <div class="card sec-card">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 3z"/></svg></div>
+          <div><div class="t">台词拼图</div><div class="s">电影感文案配图</div></div>
+        </div>
+        <div class="card sec-card">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></div>
+          <div><div class="t">生日日历</div><div class="s">记录重要纪念日</div></div>
+        </div>
+      </div>
+
+      <div class="card antifold">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+        <div><div class="at">朋友圈防折叠</div><div class="as">长文案不折叠，全文完整展示</div></div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="card copy-section">
+        <div class="sec-heading">
+          <div class="h">朋友圈文案</div>
+          <div class="d">选分类 · 复制文案 · 保存配图</div>
+        </div>
+        <div class="tags">
+          <div class="tag on">精选</div><div class="tag">治愈</div><div class="tag">搞笑</div><div class="tag">旅行</div><div class="tag">加班</div>
+        </div>
+        <div class="moment">
+          <div class="avatar"></div>
+          <div style="flex:1">
+            <div class="nick">精选文案</div>
+            <div class="mtext">生活不是等待暴风雨过去，而是学会在雨中跳舞。把每一个平凡的日子，都过成喜欢的样子。</div>
+            <div class="more">全文</div>
+            <div class="nine">
+              <img src="../images/home/card-main.jpg" alt=""><img src="../images/home/card-bg-real.jpg" alt=""><img src="../images/home/card-id-real.jpg" alt="">
+              <img src="../images/home/card-id-real.jpg" alt=""><img src="../images/home/card-main.jpg" alt=""><img src="../images/home/card-bg-real.jpg" alt="">
+              <img src="../images/home/card-bg-real.jpg" alt=""><img src="../images/home/card-id-real.jpg" alt=""><img src="../images/home/card-main.jpg" alt="">
+            </div>
+            <div class="mfoot">
+              <span class="time">刚刚</span>
+              <button class="btn btn-ghost">复制文案</button>
+              <button class="btn btn-primary">下载图片</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab on"><div class="dot"></div><div>首页</div></div>
+      <div class="tab"><div class="dot"></div><div>我的</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="hint">
+  <span class="em">本批改动：</span>按钮无橘红、卡面纯色无渐变、去掉高光边与装饰英文、图标去彩色渐变块。<br>
+  立体感只保留一层淡投影 —— 靠留白和排版，不靠特效堆叠。项目代码未修改。
+</div>
+
+<script>
+var notes = {
+  I: "<b>I · 石墨蓝</b> — 冷灰白底 + 深蓝灰强调。最稳、最接近原生 App，去 AI 味最彻底。",
+  J: "<b>J · 墨黑</b> — 浅灰底 + 纯黑强调。极简到极致，黑白灰零彩度；小圆角更硬朗。",
+  K: "<b>K · 松绿</b> — 冷灰绿底 + 深松绿强调。冷色不橘，比石墨蓝多一点生气，仍克制。"
+};
+var phone = document.getElementById('phone');
+var note = document.getElementById('note');
+var btns = document.querySelectorAll('.switcher button');
+function setTheme(t) {
+  phone.dataset.theme = t;
+  note.innerHTML = notes[t];
+  btns.forEach(function(b){ b.classList.toggle('active', b.dataset.t === t); });
+}
+btns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.t); }); });
+setTheme('I');
+</script>
+</body>
+</html>

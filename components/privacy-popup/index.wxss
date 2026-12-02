@@ -4,7 +4,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(43, 43, 40, 0.52);
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -12,18 +12,20 @@
 }
 
 .privacy-dialog {
-  width: 600rpx;
-  background: #ffffff;
-  border-radius: 24rpx;
-  padding: 48rpx 40rpx 32rpx;
+  width: 620rpx;
+  background: var(--surface, #ffffff);
+  border: 1rpx solid var(--line, #dfeae7);
+  border-radius: var(--radius, 8rpx);
+  padding: 44rpx 40rpx 32rpx;
   box-sizing: border-box;
 }
 
 .privacy-title {
-  font-size: 34rpx;
+  font-family: var(--serif, serif);
+  font-size: 38rpx;
   font-weight: 600;
-  color: #1a1a1a;
-  text-align: center;
+  color: var(--ink, #1c2b27);
+  letter-spacing: 2rpx;
   margin-bottom: 28rpx;
 }
 
@@ -33,14 +35,15 @@
 
 .privacy-text {
   font-size: 28rpx;
-  line-height: 1.7;
-  color: #555555;
+  line-height: 1.75;
+  color: var(--ink-2, #4e615c);
 }
 
 .privacy-link {
   font-size: 28rpx;
-  line-height: 1.7;
-  color: #1296db;
+  line-height: 1.75;
+  color: var(--brand, #2a8474);
+  border-bottom: 1rpx solid currentColor;
 }
 
 .privacy-actions {
@@ -51,11 +54,11 @@
 
 .privacy-btn {
   flex: 1;
-  height: 84rpx;
-  line-height: 84rpx;
+  height: 88rpx;
+  line-height: 88rpx;
   text-align: center;
-  border-radius: 42rpx;
-  font-size: 30rpx;
+  border-radius: var(--radius, 8rpx);
+  font-size: 29rpx;
   margin: 0;
   padding: 0;
 }
@@ -65,16 +68,18 @@
 }
 
 .privacy-btn-reject {
-  background: #f2f3f5;
-  color: #666666;
+  background: transparent;
+  color: var(--ink-2, #4e615c);
+  border: 1rpx solid var(--line-strong, #c7dcd7);
   margin-right: 20rpx;
 }
 
 .privacy-btn-agree {
-  background: #1296db;
-  color: #ffffff;
+  background: var(--brand, #2a8474);
+  color: var(--brand-ink, #ffffff);
+  border: 1rpx solid var(--brand, #2a8474);
 }
 
 .privacy-btn-agree:active {
-  opacity: 0.85;
+  opacity: 0.86;
 }

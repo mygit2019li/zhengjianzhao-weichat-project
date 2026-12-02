@@ -1,105 +1,5 @@
 <view class="container">
-  <!-- Main Tabs -->
-  <view class="main-tabs">
-    <view 
-      class="main-tab-item {{activeTab === 'copy' ? 'active' : ''}}" 
-      bindtap="switchMainTab" 
-      data-tab="copy"
-    >朋友圈文案</view>
-    <view 
-      class="main-tab-item {{activeTab === 'grid' ? 'active' : ''}}" 
-      bindtap="switchMainTab" 
-      data-tab="grid"
-    >切多宫格图</view>
-  </view>
-
-  <!-- Copywriting Tab -->
-  <view class="tab-content copywriting-content" wx:if="{{activeTab === 'copy'}}">
-    <!-- Category Scroll -->
-    <scroll-view scroll-x class="copy-category-scroll" enable-flex>
-      <view 
-        wx:for="{{copyCategories}}" 
-        wx:key="*this"
-        class="copy-category-item {{currentCopyCategory === item ? 'active' : ''}}"
-        bindtap="selectCopyCategory"
-        data-category="{{item}}"
-      >{{item}}</view>
-    </scroll-view>
-
-    <!-- Copy List -->
-    <scroll-view scroll-y class="copy-list-scroll">
-      <view class="moments-item" wx:for="{{displayCopyItems}}" wx:key="index">
-        <!-- Avatar -->
-        <image class="moments-avatar" src="/images/头像.png" mode="aspectFill"></image>
-        
-        <!-- Content -->
-        <view class="moments-content">
-          <!-- Nickname -->
-          <view class="moments-nickname">精选文案</view>
-          
-          <!-- Text -->
-          <view class="moments-text {{item.isExpanded ? 'expanded' : (item.showExpandBtn ? 'collapsed' : '')}}" wx:if="{{item.text}}">
-            <text user-select>{{item.text}}</text>
-          </view>
-          
-          <!-- Expand/Collapse Button -->
-          <view class="expand-btn" wx:if="{{item.showExpandBtn}}" catchtap="toggleText" data-index="{{index}}">
-            {{item.isExpanded ? '收起' : '全文'}}
-          </view>
-          
-          <!-- Images Grid -->
-          <view class="moments-images-box" wx:if="{{item.images && item.images.length > 0}}">
-            <!-- Single Image -->
-            <image 
-              wx:if="{{item.images.length === 1}}" 
-              src="{{item.images[0]}}" 
-              mode="widthFix" 
-              class="moments-single-image"
-              bindtap="previewImage"
-              data-src="{{item.images[0]}}"
-              data-urls="{{item.images}}"
-            ></image>
-            
-            <!-- Multiple Images -->
-            <view class="moments-image-grid {{item.images.length === 4 ? 'grid-4' : ''}}" wx:else>
-              <image 
-                wx:for="{{item.images}}" 
-                wx:for-item="img" 
-                wx:for-index="imgIndex"
-                wx:key="*this" 
-                src="{{img}}" 
-                mode="aspectFill" 
-                class="moments-grid-image"
-                bindtap="previewImage"
-                data-src="{{img}}"
-                data-urls="{{item.images}}"
-              ></image>
-            </view>
-          </view>
-
-          <!-- Footer Actions -->
-          <view class="moments-footer">
-            <view class="moments-time">刚刚</view>
-            <view class="moments-actions">
-              <view class="action-btn copy-btn" catchtap="copyToClipboard" data-content="{{item.text}}">
-                <text>复制文案</text>
-              </view>
-              <view class="action-btn download-btn" catchtap="downloadAllImages" data-index="{{index}}" wx:if="{{item.images && item.images.length > 0}}">
-                <image class="btn-icon" src="/images/icon/下载.svg" mode="aspectFit"></image>
-                <text>下载图片</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-      
-      <view class="copy-hint" wx:if="{{displayCopyItems.length === 0}}">暂无相关文案</view>
-      <view style="height: 100rpx;"></view> <!-- Bottom padding -->
-    </scroll-view>
-  </view>
-
-  <!-- Image Cutting Tab -->
-  <view class="tab-content grid-content" wx:if="{{activeTab === 'grid'}}">
+  <!-- 九宫格切图 -->
     <!-- Hint Text -->
     <view class="hint-text">
       <text>长（宽）图可上下（左右）拖动</text>
@@ -109,8 +9,7 @@
   <view class="preview-container" id="preview-container">
     <!-- Shape Hint (Top Badge) -->
     <view wx:if="{{showShapeHint}}" class="shape-hint-badge">
-      <text class="hint-icon">✨</text>
-      <text class="hint-text">{{currentShapeName}}效果将在保存时应用</text>
+      <text class="hint-text">{{currentShapeName}} · 保存时应用</text>
     </view>
     
     <view class="grid-wrapper">
@@ -124,8 +23,8 @@
       
       <!-- Placeholder when no image -->
       <view wx:else class="placeholder" bindtap="chooseImage">
-        <text class="placeholder-icon">🖼️</text>
-        <text class="placeholder-text">点击选择图片</text>
+        <text class="placeholder-icon">＋</text>
+        <text class="placeholder-text">选择图片</text>
       </view>
 
       <!-- Crop Box -->
@@ -181,65 +80,102 @@
     </view>
   </view>
 
-  <!-- Grid Template Selector -->
-  <view class="grid-selector-container">
-    <view class="selector-label">选择宫格</view>
-    <scroll-view scroll-x class="grid-scroll" enable-flex>
+  <!-- 选择器入口：宫格 / 形状 -->
+  <view class="selector-entries">
+    <view class="selector-entry" bindtap="openGridSheet">
+      <view class="se-icon-box">
+        <image class="se-icon" src="/images/icon/layout-grid-line.svg" mode="aspectFit"></image>
+      </view>
+      <view class="se-info">
+        <text class="se-label">选择宫格</text>
+        <text class="se-value">{{currentGridLabel}}</text>
+      </view>
+      <text class="se-arrow">›</text>
+    </view>
+    <view class="selector-entry" bindtap="openShapeSheet">
+      <view class="se-icon-box">
+        <image class="se-icon" src="/images/icon/puzzle-line.svg" mode="aspectFit"></image>
+      </view>
+      <view class="se-info">
+        <text class="se-label">选择形状</text>
+        <text class="se-value">{{currentShapeName}}</text>
+      </view>
+      <text class="se-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 宫格微弹窗 -->
+  <view class="ms-mask {{showGridSheet ? 'show' : ''}}" bindtap="closeGridSheet"></view>
+  <view class="ms-panel {{showGridSheet ? 'show' : ''}}">
+    <view class="ms-close" bindtap="closeGridSheet">
+      <image src="/images/icon/close.svg" class="ms-close-icon" mode="aspectFit"></image>
+    </view>
+    <view class="ms-decoration"><view class="ms-deco-line"></view></view>
+    <view class="ms-header">
+      <text class="ms-title">选择宫格</text>
+      <text class="ms-subtitle">选择切图后每张的排列方式</text>
+    </view>
+    <view class="ms-grid-options">
       <view
         wx:for="{{gridList}}"
         wx:key="id"
-        class="grid-item {{selectedGridId === item.id ? 'active' : ''}}"
+        class="ms-grid-item {{selectedGridId === item.id ? 'active' : ''}}"
         bindtap="selectGrid"
         data-id="{{item.id}}"
         data-rows="{{item.rows}}"
         data-cols="{{item.cols}}"
+        data-label="{{item.label}}"
       >
-        <view class="grid-preview">
-          <view class="grid-preview-inner" style="grid-template-columns: repeat({{item.cols}}, 1fr); grid-template-rows: repeat({{item.rows}}, 1fr);">
-            <view wx:for="{{item.rows * item.cols}}" wx:key="*this" class="grid-preview-cell"></view>
+        <view class="ms-grid-preview">
+          <view class="ms-grid-preview-inner" style="grid-template-columns: repeat({{item.cols}}, 1fr); grid-template-rows: repeat({{item.rows}}, 1fr);">
+            <view wx:for="{{item.rows * item.cols}}" wx:for-item="cell" wx:for-index="cellIndex" wx:key="cellIndex" class="ms-grid-cell"></view>
           </view>
         </view>
-        <text class="grid-label">{{item.label}}</text>
+        <text class="ms-grid-label">{{item.label}}</text>
       </view>
-    </scroll-view>
+    </view>
   </view>
 
-  <!-- Shape/Grid Selector -->
-  <view class="shape-selector-container">
-    <view class="selector-label">选择形状</view>
-    <!-- Shape List (Templates) - 3 rows grid -->
-    <scroll-view
-      scroll-y
-      class="shape-scroll-vertical"
-      enable-flex
-      bindscrolltolower="onScrollToLower"
-    >
-      <view class="shape-grid-layout">
+  <!-- 形状微弹窗 -->
+  <view class="ms-mask {{showShapeSheet ? 'show' : ''}}" bindtap="closeShapeSheet"></view>
+  <view class="ms-panel {{showShapeSheet ? 'show' : ''}}">
+    <view class="ms-close" bindtap="closeShapeSheet">
+      <image src="/images/icon/close.svg" class="ms-close-icon" mode="aspectFit"></image>
+    </view>
+    <view class="ms-decoration"><view class="ms-deco-line"></view></view>
+    <view class="ms-header">
+      <text class="ms-title">选择形状</text>
+      <text class="ms-subtitle">形状会在保存图片时应用</text>
+    </view>
+    <scroll-view scroll-y class="ms-shape-scroll" bindscrolltolower="onScrollToLower">
+      <view class="ms-shape-grid">
         <view
-          class="shape-item {{selectedShape === item.id ? 'active' : ''}}"
+          class="ms-shape-item {{selectedShape === item.id ? 'active' : ''}}"
           wx:for="{{shapeList}}"
           wx:key="id"
           bindtap="selectShape"
           data-shape="{{item.id}}"
         >
-          <view class="shape-icon-wrapper">
+          <view class="ms-shape-icon-wrapper">
             <image
-              class="shape-icon"
+              class="ms-shape-icon"
               src="{{(selectedShape === item.id ? item.activeIconUrl : item.iconUrl) || ''}}"
               mode="aspectFit"
             ></image>
           </view>
+          <text class="ms-shape-name">{{item.name}}</text>
         </view>
       </view>
-      <view wx:if="{{!hasMore && shapeList.length > 0}}" class="no-more-text">已经是全部模板了</view>
+      <view wx:if="{{!hasMore && shapeList.length > 0}}" class="ms-no-more">已经是全部形状了</view>
     </scroll-view>
-  </view>
   </view>
 
   <!-- Hidden Canvas for Image Generation -->
   <canvas canvas-id="gridCanvas" style="width: 2000px; height: 2000px; position: fixed; left: -9999px; top: -9999px;"></canvas>
+  <!-- Hidden Canvas for Custom Number Mask -->
+  <canvas canvas-id="numberMaskCanvas" style="width: 636px; height: 636px; position: fixed; left: -9999px; top: -9999px;"></canvas>
 
   <!-- 图片来源选择弹窗（统一组件） -->
-  <image-source-sheet show="{{showSourceSheet}}" count="{{1}}" sources="{{['album', 'camera']}}"
+  <image-source-sheet show="{{showSourceSheet}}" count="{{1}}" sources="{{['album', 'chat', 'camera']}}"
                       bind:chosen="onSourceChosen" bind:close="closeSourceSheet" />
 </view>

@@ -50,7 +50,20 @@ const shapes = [
     maskUrl: 'https://api.zjzxcx.top/image/mask_cut4.png',
     // Optimized full-bleed Flower - 4 rounded petals with center
     path: 'M50 0 C65 0 78 8 85 20 C92 8 100 8 100 20 C100 32 92 40 85 40 C92 47 100 55 100 67 C100 79 92 87 80 87 C80 92 75 100 63 100 C51 100 43 92 43 87 C35 92 27 100 15 100 C3 100 0 92 0 80 C0 68 8 60 15 53 C8 53 0 45 0 33 C0 21 8 13 20 13 C20 8 28 0 40 0 C45 0 48 0 50 0 Z M50 25 C58 25 65 32 65 40 C65 48 58 55 50 55 C42 55 35 48 35 40 C35 32 42 25 50 25 Z'
-  }
+  },
+  // 以下形状遮罩/图标为本地资源，不依赖远程图片
+  { id: 'leaf', name: '树叶', iconType: 'png', iconUrl: '/images/shape/icon_leaf.png', activeIconUrl: '/images/shape/icon_leaf.png', maskUrl: '/images/shape/mask_leaf.png', path: null },
+  { id: 'star', name: '星星', iconType: 'png', iconUrl: '/images/shape/icon_star.png', activeIconUrl: '/images/shape/icon_star.png', maskUrl: '/images/shape/mask_star.png', path: null },
+  { id: 'moon', name: '月牙', iconType: 'png', iconUrl: '/images/shape/icon_moon.png', activeIconUrl: '/images/shape/icon_moon.png', maskUrl: '/images/shape/mask_moon.png', path: null },
+  { id: 'cloud', name: '云朵', iconType: 'png', iconUrl: '/images/shape/icon_cloud.png', activeIconUrl: '/images/shape/icon_cloud.png', maskUrl: '/images/shape/mask_cloud.png', path: null },
+  { id: 'diamond', name: '钻石', iconType: 'png', iconUrl: '/images/shape/icon_diamond.png', activeIconUrl: '/images/shape/icon_diamond.png', maskUrl: '/images/shape/mask_diamond.png', path: null },
+  { id: 'bolt', name: '闪电', iconType: 'png', iconUrl: '/images/shape/icon_bolt.png', activeIconUrl: '/images/shape/icon_bolt.png', maskUrl: '/images/shape/mask_bolt.png', path: null },
+  { id: 'hexagon', name: '六边形', iconType: 'png', iconUrl: '/images/shape/icon_hexagon.png', activeIconUrl: '/images/shape/icon_hexagon.png', maskUrl: '/images/shape/mask_hexagon.png', path: null },
+  { id: 'triangle', name: '三角形', iconType: 'png', iconUrl: '/images/shape/icon_triangle.png', activeIconUrl: '/images/shape/icon_triangle.png', maskUrl: '/images/shape/mask_triangle.png', path: null },
+  { id: 'drop', name: '水滴', iconType: 'png', iconUrl: '/images/shape/icon_drop.png', activeIconUrl: '/images/shape/icon_drop.png', maskUrl: '/images/shape/mask_drop.png', path: null },
+  { id: 'cross', name: '十字', iconType: 'png', iconUrl: '/images/shape/icon_cross.png', activeIconUrl: '/images/shape/icon_cross.png', maskUrl: '/images/shape/mask_cross.png', path: null },
+  // 自定义数字：遮罩在页面内用 canvas 动态生成
+  { id: 'number', name: '自定义数字', iconType: 'png', iconUrl: '/images/shape/icon_number.png', activeIconUrl: '/images/shape/icon_number.png', maskUrl: '', path: null }
 ];
 
 // 简单标准化SVG路径，使其适应 0-100 的坐标系
@@ -59,7 +72,29 @@ const getShapePath = (id) => {
   return shape ? shape.path : null;
 };
 
+// 预览用的细线轮廓（透明背景 + 白色描边）。
+// 注意：不能用 maskUrl 做预览——那张图是白色不透明背景 + 形状透明，会盖住整张图片。
+const OUTLINE_URLS = {
+  bear: '/images/shape/outline_bear.png',
+  heart: '/images/shape/outline_heart.png',
+  flower: '/images/shape/outline_flower.png',
+  leaf: '/images/shape/outline_leaf.png',
+  star: '/images/shape/outline_star.png',
+  moon: '/images/shape/outline_moon.png',
+  cloud: '/images/shape/outline_cloud.png',
+  diamond: '/images/shape/outline_diamond.png',
+  bolt: '/images/shape/outline_bolt.png',
+  hexagon: '/images/shape/outline_hexagon.png',
+  triangle: '/images/shape/outline_triangle.png',
+  drop: '/images/shape/outline_drop.png',
+  cross: '/images/shape/outline_cross.png'
+  // 自定义数字为动态生成，无固定轮廓
+};
+
+const getShapeOutlineUrl = (id) => OUTLINE_URLS[id] || '';
+
 module.exports = {
   shapes,
-  getShapePath
+  getShapePath,
+  getShapeOutlineUrl
 };

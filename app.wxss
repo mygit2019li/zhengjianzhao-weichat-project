@@ -1,6 +1,28 @@
-/* 全局样式 - 统一配色规范 */
+/* ============================================================
+   全局样式 - 清新薄荷（主题 H）
+   薄荷绿 #2A8474 · 纯白卡片 #FFFFFF · 清透底 #F2F8F6
+   玫瑰点缀 #C97F92；昵称保留微信原生蓝 #2A8474
+   ============================================================ */
 page {
-  background-color: #f6f6f6;
+  /* 设计令牌：所有页面继承，改配色只改这一段 */
+  --bg: #f2f8f6;
+  --surface: #ffffff;
+  --surface-2: #f7fbf9;
+  --ink: #1c2b27;
+  --ink-2: #4e615c;
+  --ink-3: #7c8e89;
+  --brand: #2a8474;
+  --brand-2: #57ab9c;
+  --brand-soft: #e4f2ee;
+  --brand-ink: #ffffff;
+  --accent: #c97f92;
+  --line: #dfeae7;
+  --line-strong: #c7dcd7;
+  --radius: 20rpx;
+  --shadow: 0 4rpx 20rpx rgba(28, 43, 39, 0.05);
+  --serif: "Songti SC", "STSong", "Noto Serif SC", serif;
+
+  background-color: #f2f8f6;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -11,23 +33,24 @@ page {
 
 /* 卡片样式 - 统一 */
 .card {
-  background-color: #fff;
+  background-color: #ffffff;
+  border: 1rpx solid #dfeae7;
   border-radius: 20rpx;
   padding: 20rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4rpx 20rpx rgba(28, 43, 39, 0.05);
 }
 
-/* 主按钮样式 - 统一青色 */
+/* 主按钮样式 - 统一薄荷绿 */
 .btn {
-  background-color: #06B6D4;
-  color: #fff;
+  background-color: #2a8474;
+  color: #ffffff;
   padding: 20rpx;
-  border-radius: 40rpx;
+  border-radius: 16rpx;
   text-align: center;
   font-size: 32rpx;
   margin: 20rpx 0;
-  box-shadow: 0 8rpx 20rpx rgba(6, 182, 212, 0.2);
+  box-shadow: 0 6rpx 18rpx rgba(42, 132, 116, 0.2);
 }
 
 .btn:active {
@@ -37,39 +60,39 @@ page {
 
 /* 次按钮样式 */
 .btn-secondary {
-  background-color: #fff;
-  color: #333;
-  border: 2rpx solid #e8e8e8;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  background-color: #ffffff;
+  color: #4e615c;
+  border: 2rpx solid #dfeae7;
+  box-shadow: 0 4rpx 12rpx rgba(28, 43, 39, 0.04);
 }
 
 /* 标题样式 - 统一 */
 .title {
   font-size: 36rpx;
-  font-weight: bold;
-  color: #1f2e3d;
+  font-weight: 600;
+  color: #1c2b27;
   margin: 20rpx 0;
   text-align: center;
 }
 
 /* 文字颜色规范 */
-.text-primary { color: #1f2e3d; }
-.text-secondary { color: #666; }
-.text-tertiary { color: #999; }
-.text-link { color: #576b95; }
+.text-primary { color: #1c2b27; }
+.text-secondary { color: #4e615c; }
+.text-tertiary { color: #7c8e89; }
+.text-link { color: #2a8474; }
 
 /* 背景色规范 */
-.bg-page { background-color: #f6f6f6; }
-.bg-card { background-color: #fff; }
-.bg-primary { background-color: #06B6D4; }
+.bg-page { background-color: #f2f8f6; }
+.bg-card { background-color: #ffffff; }
+.bg-primary { background-color: #2a8474; }
 
-/* 主色渐变 */
+/* 主色浅底 */
 .gradient-primary {
-  background: linear-gradient(135deg, #cffafe 0%, #ecfeff 100%);
+  background: linear-gradient(135deg, #f7fbf9 0%, #e4f2ee 100%);
 }
 
 /* 功能色 */
-.color-success { color: #07C160; }
-.color-warning { color: #ff4d4f; }
-.bg-success { background-color: #07C160; }
-.bg-warning { background-color: #ff4d4f; }
+.color-success { color: #57ab9c; }
+.color-warning { color: #a44b3f; }
+.bg-success { background-color: #57ab9c; }
+.bg-warning { background-color: #a44b3f; }

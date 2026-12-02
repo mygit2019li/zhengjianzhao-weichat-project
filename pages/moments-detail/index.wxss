@@ -1,0 +1,260 @@
+/* ============================================================
+   复古胶片棕 · 主题 E（文案详情页）
+   ============================================================ */
+.detail-page {
+  --bg: #f2f8f6;
+  --surface: #ffffff;
+  --surface-2: #f7fbf9;
+  --ink: #1c2b27;
+  --ink-2: #4e615c;
+  --ink-3: #7c8e89;
+  --brand: #2a8474;
+  --brand-2: #57ab9c;
+  --brand-soft: #e4f2ee;
+  --brand-ink: #ffffff;
+  --accent: #c97f92;
+  --line: #dfeae7;
+  --shadow: 0 4rpx 20rpx rgba(28, 43, 39, 0.06);
+  --radius: 20rpx;
+  --nick: #576b95; /* 微信原生蓝，与真实朋友圈一致 */
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.dbody {
+  padding: 24rpx 22rpx calc(180rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.dcard {
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius);
+  padding: 28rpx;
+  box-shadow: var(--shadow);
+  margin-bottom: 22rpx;
+}
+
+.dlabel {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  letter-spacing: 0.4rpx;
+  margin-bottom: 20rpx;
+}
+
+/* ===== 朋友圈预览 ===== */
+.preview-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.preview-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 8rpx;
+  background: var(--brand-soft);
+  flex-shrink: 0;
+}
+
+.preview-nick {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: var(--nick);
+  margin-left: 20rpx;
+}
+
+.preview-text {
+  font-size: 30rpx;
+  color: var(--ink);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.preview-images {
+  display: grid;
+  gap: 6rpx;
+  margin-top: 20rpx;
+}
+
+.preview-images.g-1 {
+  grid-template-columns: 400rpx;
+}
+
+.preview-images.g-2 {
+  grid-template-columns: repeat(2, 156rpx);
+}
+
+.preview-images.g-4 {
+  grid-template-columns: repeat(2, 156rpx);
+}
+
+.preview-images.g-3 {
+  grid-template-columns: repeat(3, 156rpx);
+}
+
+.preview-img {
+  width: 156rpx;
+  height: 156rpx;
+  border-radius: 4rpx;
+  background: var(--surface-2);
+  display: block;
+}
+
+.g-1 .preview-img {
+  width: 400rpx;
+  height: 500rpx;
+  border-radius: 6rpx;
+}
+
+.preview-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.meta-time,
+.meta-count {
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+/* ===== 缩略图 ===== */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10rpx;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 6rpx;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.thumb-idx {
+  position: absolute;
+  left: 6rpx;
+  bottom: 6rpx;
+  min-width: 28rpx;
+  height: 28rpx;
+  padding: 0 6rpx;
+  box-sizing: border-box;
+  border-radius: 6rpx;
+  background: rgba(28, 43, 39, 0.58);
+  color: #ffffff;
+  font-size: 18rpx;
+  line-height: 28rpx;
+  text-align: center;
+}
+
+.dhint {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 20rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 14rpx;
+  background: var(--brand-soft);
+}
+
+.dhint-ic {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--brand);
+  color: var(--brand);
+  font-size: 22rpx;
+  line-height: 30rpx;
+  text-align: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.dhint-tx {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+/* ===== 相似心情 ===== */
+.rel-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+
+.rel-item:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.rel-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: var(--ink-2);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.rel-arrow {
+  font-size: 36rpx;
+  color: var(--ink-3);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ===== 底部固定操作栏 ===== */
+.dbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 18rpx;
+  padding: 20rpx 22rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(244, 240, 233, 0) 0%, var(--bg) 42%);
+  box-sizing: border-box;
+}
+
+.btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.btn.ghost {
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1rpx solid var(--line);
+}
+
+.btn.solid {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 1rpx solid transparent;
+}

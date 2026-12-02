@@ -1,72 +1,90 @@
-<view class="login-container">
-  <!-- 背景装饰 -->
-  <view class="background-decoration">
-    <view class="circle circle-1"></view>
-    <view class="circle circle-2"></view>
-    <view class="circle circle-3"></view>
-    <view class="circle circle-4"></view>
-  </view>
+<view class="login-page">
+  <view class="login-sheet">
+    <view class="page-kicker">SIGN IN / 登录</view>
+    <view class="login-title">朋友圈九宫格</view>
+    <view class="login-subtitle">授权获取微信头像和昵称，方便查看反馈记录</view>
 
-  <view class="main-content">
-    <!-- 标题 -->
-    <view class="title">证件照</view>
-    <view class="subtitle">您身边的证件照管家</view>
+    <view class="sheet-rule"></view>
 
-    <!-- ① 未登录：一键登录（无需填写任何资料） -->
-    <block wx:if="{{!userInfo && !isEditing}}">
-      <view class="quick-login-btn" bindtap="quickLogin">微信一键登录</view>
-      <view class="login-hint">点击即可完成登录，无需填写资料</view>
-    </block>
-
-    <!-- ② 已登录且非编辑态：展示资料 -->
-    <block wx:elif="{{userInfo && !isEditing}}">
-      <view class="user-info">
-        <image wx:if="{{userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" class="avatar" mode="aspectFill"></image>
-        <image wx:else src="/images/头像.png" class="avatar" mode="aspectFill"></image>
-        <view class="user-detail">
-          <text class="nickname">{{userInfo.nickName}}</text>
-          <text class="tip">已登录</text>
-        </view>
-      </view>
-      <view class="back-btn" bindtap="cancelLogin">返回首页</view>
-      <view class="edit-btn" bindtap="startEdit">修改资料</view>
-    </block>
-
-    <!-- ③ 编辑态：自定义头像昵称（可选路径） -->
-    <block wx:else>
-      <!-- 头像选择（微信新接口 chooseAvatar） -->
-      <!-- 注意：button 本身保持默认 display:block，flex 居中交给内层 view，
-           规避 open-type 在部分基础库下与自定义 display 冲突而点击无响应 -->
+    <!-- 资料区：未登录态与编辑态复用同一套控件 -->
+    <template name="profile-form">
+      <view class="section-label">头像</view>
+      <!-- button 本身保持默认 display:block，flex 居中交给内层 view -->
       <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
         <view class="avatar-picker-inner">
           <image wx:if="{{avatarUrl}}" src="{{avatarUrl}}" class="avatar-preview" mode="aspectFill"></image>
           <view wx:else class="avatar-placeholder">
             <text class="avatar-plus">+</text>
-            <text class="avatar-tip">点击选择头像</text>
+            <text class="avatar-tip">点击获取微信头像</text>
           </view>
         </view>
       </button>
-
-      <!-- 备用入口：开发者工具不支持 chooseAvatar，微信头像能力被禁用时也可走这里 -->
       <view class="avatar-fallback" bindtap="chooseAvatarFromAlbum">从相册选择</view>
 
-      <!-- 昵称输入（微信昵称填写能力） -->
+      <view class="section-label">昵称</view>
       <input
         class="nickname-input"
         type="nickname"
-        placeholder="请输入昵称"
+        focus="{{nicknameFocus}}"
+        placeholder="点这里选择微信昵称"
         placeholder-class="nickname-placeholder"
         value="{{nickName}}"
         bindinput="onNicknameChange"
         bindblur="onNicknameChange"
         bindnickname="onNicknameChange"
       />
+      <view class="field-tip">点头像选微信头像，点昵称栏选微信昵称，都不用手打</view>
+    </template>
 
-      <view class="login-btn" bindtap="completeLogin">保存</view>
-      <view class="cancel-btn" bindtap="cancelLogin">取消</view>
+    <!-- ① 未登录：点登录按钮弹微信授权面板 -->
+    <block wx:if="{{!userInfo && !isEditing}}">
+      <view class="section-label">账户</view>
+      <view class="login-note">点击下方按钮，微信会弹出授权面板，选择头像和昵称后自动完成登录。信息只保存在你的设备上。</view>
+      <template is="profile-form" />
+
+      <!--
+        主按钮即授权入口：还没拿到头像时用 chooseAvatar 按钮，点击弹微信头像面板；
+        拿到头像后换成普通按钮，点它完成登录。
+        用两个独立按钮而非动态 open-type，避免空 open-type 在不同基础库上行为不一致。
+      -->
+      <button
+        wx:if="{{!avatarUrl}}"
+        class="primary-action-btn"
+        open-type="chooseAvatar"
+        bindchooseavatar="onChooseAvatar"
+      >微信授权登录</button>
+      <view wx:else class="primary-action" bindtap="doLogin">完成登录</view>
+
+      <!-- 开发者工具不支持 chooseAvatar 能力时，降级为 getUserProfile 授权弹窗 -->
+      <view class="profile-fallback" wx:if="{{showProfileFallback}}" bindtap="requestProfile">
+        使用微信授权弹窗获取资料
+      </view>
+
+      <view class="secondary-action" bindtap="skipLogin">跳过，先用默认头像昵称</view>
+    </block>
+
+    <!-- ② 已登录且非编辑态 -->
+    <block wx:elif="{{userInfo && !isEditing}}">
+      <view class="section-label">当前账户</view>
+      <view class="user-card">
+        <image wx:if="{{userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" class="user-avatar" mode="aspectFill"></image>
+        <image wx:else src="/images/头像.png" class="user-avatar" mode="aspectFill"></image>
+        <view class="user-meta">
+          <text class="user-name">{{userInfo.nickName}}</text>
+          <text class="user-state">已登录</text>
+        </view>
+      </view>
+      <view class="primary-action" bindtap="startEdit">修改资料</view>
+      <view class="secondary-action" bindtap="cancelLogin">返回上一页</view>
+    </block>
+
+    <!-- ③ 编辑态：头像与昵称 -->
+    <block wx:else>
+      <template is="profile-form" />
+      <view class="primary-action" bindtap="completeLogin">保存</view>
+      <view class="secondary-action" bindtap="cancelLogin">取消</view>
     </block>
   </view>
 
-  <!-- 隐私协议授权弹窗（未同步时自动弹出） -->
   <privacy-popup />
 </view>

@@ -1,13 +1,25 @@
 <view class="page">
-  <view class="top-panel">
-    <picker mode="date" value="{{dateValue}}" bindchange="onDateChange">
-      <view class="date-picker">{{displayDate}}</view>
-    </picker>
+  <view class="editor-head">
+    <view class="page-kicker">BIRTHDAY / 日历</view>
+    <view class="editor-title">生日日历</view>
+    <view class="editor-note">选日期，调版式，保存为图片</view>
+  </view>
 
-    <view class="ratio-group">
+  <view class="top-panel">
+    <view class="field-block picker-block">
+      <view class="field-label">日期</view>
+      <picker mode="date" value="{{dateValue}}" bindchange="onDateChange">
+        <view class="date-picker">{{displayDate}}</view>
+      </picker>
+    </view>
+
+    <view class="field-block ratio-block">
+      <view class="field-label">比例</view>
+      <view class="ratio-group">
       <view class="ratio-item {{posterRatio === '1:1' ? 'active' : ''}}" data-ratio="1:1" bindtap="onRatioChange">1:1</view>
       <view class="ratio-item {{posterRatio === '3:4' ? 'active' : ''}}" data-ratio="3:4" bindtap="onRatioChange">3:4</view>
-      <view class="ratio-item {{posterRatio === '4:3' ? 'active' : ''}}" data-ratio="4:3" bindtap="onRatioChange">4:3</view>
+        <view class="ratio-item {{posterRatio === '4:3' ? 'active' : ''}}" data-ratio="4:3" bindtap="onRatioChange">4:3</view>
+      </view>
     </view>
   </view>
 
@@ -104,28 +116,34 @@
   </view>
 
   <view class="style-panel">
+    <view class="panel-heading">
+      <text class="panel-kicker">STYLE / 版式</text>
+      <text class="panel-note">作用于日历文字</text>
+    </view>
     <view class="style-row">
       <view class="style-label">字体颜色</view>
       <scroll-view scroll-x class="color-scroll" enable-flex>
         <view class="color-list">
           <view
             wx:for="{{fontColors}}"
-            wx:key="*this"
-            class="color-dot {{fontColor === item ? 'active' : ''}}"
-            data-color="{{item}}"
+            wx:key="value"
+            class="color-item {{fontColor === item.value ? 'active' : ''}}"
+            data-color="{{item.value}}"
             bindtap="onFontColorChange"
-            style="background: {{item}};"
-          ></view>
+          >
+            <view class="color-dot" style="background: {{item.value}};"></view>
+            <text class="color-name">{{item.name}}</text>
+          </view>
         </view>
       </scroll-view>
     </view>
     <view class="style-row">
       <view class="style-label">字体大小</view>
-      <slider class="style-slider" min="50" max="150" step="5" value="{{fontScale}}" block-size="18" activeColor="#1f6bff" bindchange="onFontScaleChange" bindchanging="onFontScaleChange" />
+      <slider class="style-slider" min="50" max="150" step="5" value="{{fontScale}}" block-size="18" activeColor="#2A8474" bindchange="onFontScaleChange" bindchanging="onFontScaleChange" />
     </view>
     <view class="style-row">
       <view class="style-label">透明度</view>
-      <slider class="style-slider" min="10" max="100" step="5" value="{{fontAlpha}}" block-size="18" activeColor="#1f6bff" bindchange="onFontAlphaChange" bindchanging="onFontAlphaChange" />
+      <slider class="style-slider" min="10" max="100" step="5" value="{{fontAlpha}}" block-size="18" activeColor="#2A8474" bindchange="onFontAlphaChange" bindchanging="onFontAlphaChange" />
     </view>
   </view>
 

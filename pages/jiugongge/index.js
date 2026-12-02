@@ -1,13 +1,18 @@
 // pages/jiugongge/index.js
-const { shapes, getShapePath } = require('../../utils/shapes.js');
+const { shapes, getShapeOutlineUrl } = require('../../utils/shapes.js');
 const NSFW = require('../../utils/nsfw.js');
-const { request, BASE_URL } = require('../../utils/request.js');
+const { markSharedToday, guardDownload } = require('../../utils/share-gate');
 
 Page({
     data: {
         // Image data
         imagePath: '',
         showSourceSheet: false,
+        showGridSheet: false,
+        showShapeSheet: false,
+        currentGridLabel: '9宫格',
+        currentShapeName: '默认',
+        customMaskPath: '', // 自定义数字形状的动态遮罩路径
         imageWidth: 0,
         imageHeight: 0,
 
@@ -42,7 +47,7 @@ Page({
 
         // Modal
         showModal: false,
-        pageSize: 15,
+        pageSize: 20,
         currentPage: 1,
         hasMore: true,
 
@@ -55,18 +60,9 @@ Page({
         fullMaskedImagePath: '', // Clean masked image for slicing
         shareImagePath: '', // Masked image with grid lines for sharing
 
-        // Main Tabs
-        activeTab: 'grid', // 'grid' for cut-nine, 'copy' for copywriting
-        copyCategories: [],
-        currentCopyCategory: '',
-        displayCopyItems: [],
-        momentsData: [] // Store all category and items
     },
 
     onLoad(options) {
-        if (options.activeTab) {
-            this.setData({ activeTab: options.activeTab });
-        }
         this.initShapes();
         // Convert rpx to px
         const systemInfo = wx.getSystemInfoSync();
@@ -76,8 +72,6 @@ Page({
             resultSize: 650 * rpx2px,
             pixelRatio
         });
-        this.getMomentsData();
-
         // Enable share menu
         wx.showShareMenu({
             menus: ['shareTimeline']
@@ -92,42 +86,6 @@ Page({
             this.initCropArea('/images/grid_default.png');
         }
 
-        // 初始化激励视频广告（用于朋友圈文案图片下载）
-        if (wx.createRewardedVideoAd) {
-            this.videoAd = wx.createRewardedVideoAd({
-                adUnitId: 'adunit-97cf9baf1eb4988a'
-            });
-
-            this.videoAd.onLoad(() => {
-                console.log('朋友圈文案 激励视频广告加载成功');
-            });
-
-            this.videoAd.onError((err) => {
-                console.error('朋友圈文案 激励视频广告加载失败', err);
-            });
-
-            this.videoAd.onClose((res) => {
-                // 用户关闭广告
-                if (res && res.isEnded) {
-                    // 正常播放结束，下发下载奖励
-                    console.log('朋友圈文案 激励视频广告播放完成，开始下载图片');
-                    if (this.pendingCopyDownloadIndex !== undefined && this.pendingCopyDownloadIndex !== null) {
-                        const index = this.pendingCopyDownloadIndex;
-                        this.pendingCopyDownloadIndex = null;
-                        this.downloadAllImagesInternal(index);
-                    }
-                } else {
-                    // 播放中途退出
-                    console.log('朋友圈文案 激励视频广告未看完，取消下载');
-                    this.pendingCopyDownloadIndex = null;
-                    wx.showToast({
-                        title: '请完整观看广告以保存朋友圈配图',
-                        icon: 'none',
-                        duration: 2000
-                    });
-                }
-            });
-        }
     },
 
     // Initialize shape list
@@ -191,7 +149,8 @@ Page({
                 selectedShape: shapeId,
                 maskStyle: '',
                 showShapeOverlay: false,
-                shapeOverlayUrl: ''
+                shapeOverlayUrl: '',
+                currentShapeName: ''
             });
             return;
         }
@@ -207,18 +166,22 @@ Page({
         } else if (shapeId === 'circle') {
             // Circle: use border-radius (perfect support)
             maskStyle = 'border-radius: 50%; overflow: hidden;';
-        } else if (shape.maskUrl) {
-            // Other shapes: show shape overlay for preview
-            showShapeOverlay = true;
-            shapeOverlayUrl = shape.maskUrl;
-            maskStyle = '';
-        }
+            } else if (shape.maskUrl) {
+                // 预览只显示细线轮廓，不用切分遮罩（那张是白色不透明背景，会盖住图片）
+                const outlineUrl = getShapeOutlineUrl(shapeId);
+                if (outlineUrl) {
+                    showShapeOverlay = true;
+                    shapeOverlayUrl = outlineUrl;
+                }
+                maskStyle = '';
+            }
 
         this.setData({
             selectedShape: shapeId,
             maskStyle: maskStyle,
             showShapeOverlay: showShapeOverlay,
             shapeOverlayUrl: shapeOverlayUrl,
+            currentShapeName: shape.name || '',
             showShapeHint: false // Hide hint when showing overlay
         });
     },
@@ -226,303 +189,77 @@ Page({
     // Select shape from grid
     selectShape(e) {
         const shape = e.currentTarget.dataset.shape;
+        if (shape === 'number') {
+            this.askCustomNumber();
+            return;
+        }
         this.updateShape(shape);
+        this.setData({ showShapeSheet: false });
     },
 
-    // Switch Tab (Sub-tabs within Grid)
-    switchTab(e) {
-        const tab = e.currentTarget.dataset.tab;
-        this.setData({ currentTab: tab });
-    },
-
-    // Switch Main Tabs (Copywriting vs Grid)
-    switchMainTab(e) {
-        const tab = e.currentTarget.dataset.tab;
-        this.setData({ activeTab: tab });
-    },
-
-    // Copywriting logic
-    getMomentsData: async function () {
-        try {
-            console.log('开始调用朋友圈文案API');
-            const res = await request({
-                url: '/moments/publicList'
-            });
-            console.log('API返回结果:', res);
-            
-            // 检查返回数据结构
-            if (res.code === 0) {
-                if (res.data) {
-                    // 处理list为null的情况，将其转换为空数组
-                    const list = res.data.list || [];
-                    console.log('处理后的列表长度:', list.length);
-                    
-                    if (Array.isArray(list)) {
-                        if (list.length > 0) {
-                            const momentsData = list.map(entry => {
-                                console.log('处理分类:', entry.category);
-                                // 检查category类型
-                                const categoryName = typeof entry.category === 'object' ? entry.category.name : entry.category;
-                                // 确保entry.items是数组
-                                const items = Array.isArray(entry.items) ? entry.items.map(item => {
-                                    let images = [];
-                                    try {
-                                        images = typeof item.images === 'string' ? JSON.parse(item.images || '[]') : (item.images || []);
-                                        images = images.map(img => {
-                                            if (img.startsWith('http')) {
-                                                return img;
-                                            }
-                                            // 确保URL格式正确，避免双斜杠
-                                            const baseUrl = BASE_URL.replace(/\/$/, '');
-                                            const imgPath = img.replace(/^\//, '');
-                                            return `${baseUrl}/${imgPath}`;
-                                        });
-                                    } catch (e) {
-                                        console.error('Parse images failed', e);
-                                    }
-                                    return { ...item, images };
-                                }) : [];
-                                return { category: categoryName, items };
-                            });
-
-                            // Process items to check for text length
-                            momentsData.forEach(category => {
-                                category.items.forEach(item => {
-                                    item.isExpanded = false;
-                                    const text = String(item.text || '');
-                                    // Use regex to handle different newline formats
-                                    const lines = text.split(/\r\n|\r|\n/).length;
-                                    const length = text.length;
-                                    
-                                    // Debug log for the first few items
-                                    if (lines > 5) {
-                                        console.log('Long text detected:', { preview: text.substring(0, 20), lines, length });
-                                    }
-
-                                    // Lower threshold to ensure it catches the case in screenshot
-                                    // 6 lines or 100 chars
-                                    item.showExpandBtn = lines > 6 || length > 100;
-                                });
-                            });
-
-                            this.setData({
-                                momentsData: momentsData,
-                                copyCategories: momentsData.map(t => t.category),
-                                currentCopyCategory: momentsData[0].category,
-                                displayCopyItems: momentsData[0].items
-                            });
-                        } else {
-                            console.log('API返回了空列表');
-                            this.setData({
-                                momentsData: [],
-                                copyCategories: [],
-                                currentCopyCategory: '',
-                                displayCopyItems: []
-                            });
-                            wx.showToast({
-                                title: '暂无朋友圈文案数据',
-                                icon: 'none'
-                            });
-                        }
-                    } else {
-                        console.error('API返回的list不是数组:', res.data.list);
-                        this.setData({
-                            momentsData: [],
-                            copyCategories: [],
-                            currentCopyCategory: '',
-                            displayCopyItems: []
-                        });
-                        wx.showToast({
-                            title: '数据格式错误',
-                            icon: 'none'
-                        });
-                    }
-                } else {
-                    console.error('API返回数据结构错误，缺少data字段:', res);
-                    wx.showToast({
-                        title: '数据结构错误',
-                        icon: 'none'
-                    });
+    // 自定义数字：输入数字后用 canvas 生成数字镂空的遮罩
+    askCustomNumber() {
+        wx.showModal({
+            title: '自定义数字',
+            editable: true,
+            placeholderText: '输入 1-6 位数字，如 520',
+            confirmText: '生成',
+            success: (res) => {
+                if (!res.confirm) return;
+                const text = (res.content || '').replace(/\D/g, '').slice(0, 6);
+                if (!text) {
+                    wx.showToast({ title: '请输入数字', icon: 'none' });
+                    return;
                 }
-            } else {
-                console.error('API返回错误码:', res.code, res.msg);
-                wx.showToast({
-                    title: res.msg || '获取文案失败',
-                    icon: 'none'
-                });
-            }
-        } catch (err) {
-            console.error('获取朋友圈文案失败', err);
-            wx.showToast({
-                title: '网络请求失败',
-                icon: 'none'
-            });
-        }
-    },
-
-    selectCopyCategory(e) {
-        const category = e.currentTarget.dataset.category;
-        const categoryData = this.data.momentsData.find(t => t.category === category);
-        this.setData({
-            currentCopyCategory: category,
-            displayCopyItems: categoryData ? categoryData.items : []
-        });
-    },
-
-    toggleText(e) {
-        const index = e.currentTarget.dataset.index;
-        const items = this.data.displayCopyItems;
-        const item = items[index];
-        
-        // Toggle the expanded state
-        const newItem = { ...item, isExpanded: !item.isExpanded };
-        
-        // Update both the display list and the source data
-        const updatedDisplayItems = [...items];
-        updatedDisplayItems[index] = newItem;
-        
-        // Also update the main momentsData structure so state persists if category changes
-        const momentsData = this.data.momentsData;
-        const currentCategory = this.data.currentCopyCategory;
-        const categoryIndex = momentsData.findIndex(c => c.category === currentCategory);
-        if (categoryIndex !== -1) {
-            momentsData[categoryIndex].items[index] = newItem;
-        }
-
-        this.setData({
-            displayCopyItems: updatedDisplayItems,
-            momentsData
-        });
-    },
-
-    copyToClipboard(e) {
-        const content = e.currentTarget.dataset.content;
-        wx.setClipboardData({
-            data: content,
-            success: () => {
-                wx.showToast({
-                    title: '复制成功',
-                    icon: 'success'
-                });
-            }
-        });
-    },
-
-    goToDetail(e) {
-        const index = e.currentTarget.dataset.index;
-        const item = this.data.displayCopyItems[index];
-
-        // Use globalData or navigate with JSON string (if not too long)
-        // For simplicity and robustness with small objects, base64 or storage is better
-        // But here we can use a simpler approach: store the item in globalData or just pass details
-        getApp().globalData = getApp().globalData || {};
-        getApp().globalData.selectedMomentItem = item;
-
-        wx.navigateTo({
-            url: `/pages/jiugongge/detail/index`
-        });
-    },
-
-    // 下载朋友圈文案配图（带激励广告）
-    downloadAllImages(e) {
-        const index = e.currentTarget.dataset.index;
-        const item = this.data.displayCopyItems[index];
-        const imagePaths = (item && item.images) || [];
-
-        if (imagePaths.length === 0) {
-            wx.showToast({
-                title: '该条文案没有配套图片',
-                icon: 'none'
-            });
-            return;
-        }
-
-        // 如果有激励广告，先展示广告
-        if (this.videoAd) {
-            this.pendingCopyDownloadIndex = index;
-            this.videoAd.show().catch(() => {
-                // 失败重试
-                this.videoAd.load()
-                    .then(() => this.videoAd.show())
-                    .catch(err => {
-                        console.error('朋友圈文案 激励视频广告显示失败，直接允许下载', err);
-                        // 广告无法正常展示，直接执行下载逻辑
-                        this.pendingCopyDownloadIndex = null;
-                        this.downloadAllImagesInternal(index);
+                wx.showLoading({ title: '生成中...' });
+                this.createNumberMask(text)
+                    .then((path) => {
+                        wx.hideLoading();
+                        this.setData({
+                            selectedShape: 'number',
+                            maskStyle: '',
+                            showShapeOverlay: false,
+                            shapeOverlayUrl: '',
+                            currentShapeName: `数字 ${text}`,
+                            customMaskPath: path,
+                            showShapeSheet: false
+                        });
+                    })
+                    .catch((err) => {
+                        wx.hideLoading();
+                        console.error('Create number mask failed:', err);
+                        wx.showToast({ title: '生成失败', icon: 'none' });
                     });
+            }
+        });
+    },
+
+    createNumberMask(text) {
+        return new Promise((resolve, reject) => {
+            const size = 636;
+            const ctx = wx.createCanvasContext('numberMaskCanvas', this);
+            // 白色不透明背景，数字区域用 destination-out 擦成透明
+            ctx.setFillStyle('#ffffff');
+            ctx.fillRect(0, 0, size, size);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.setFillStyle('#000000');
+            const fontSize = Math.min(400, Math.floor(720 / text.length));
+            ctx.setFontSize(fontSize);
+            ctx.setTextAlign('center');
+            ctx.setTextBaseline('middle');
+            ctx.fillText(text, size / 2, size / 2);
+            ctx.draw(false, () => {
+                wx.canvasToTempFilePath({
+                    x: 0, y: 0,
+                    width: size, height: size,
+                    destWidth: size, destHeight: size,
+                    canvasId: 'numberMaskCanvas',
+                    fileType: 'png',
+                    success: (res) => resolve(res.tempFilePath),
+                    fail: reject
+                }, this);
             });
-        } else {
-            // 不支持激励广告，直接下载
-            this.downloadAllImagesInternal(index);
-        }
-    },
-
-    // 实际下载朋友圈配图逻辑
-    downloadAllImagesInternal(index) {
-        const item = this.data.displayCopyItems[index];
-        if (!item) return;
-        const imagePaths = item.images || [];
-
-        if (imagePaths.length === 0) {
-            wx.showToast({
-                title: '该条文案没有配套图片',
-                icon: 'none'
-            });
-            return;
-        }
-
-        wx.showLoading({ title: '保存中...' });
-        this.saveToAlbum(imagePaths).then(() => {
-            wx.hideLoading();
-            // saveImagesSequentially already shows a toast, but we can show a modal if preferred
-            // The existing code shows a modal here, which is fine.
-            wx.showModal({
-                title: '保存成功',
-                content: `已成功保存${imagePaths.length}张图片到相册`,
-                showCancel: false
-            });
-        }).catch(err => {
-            wx.hideLoading();
-            console.error('Download all failed:', err);
         });
-    },
-
-    previewImage(e) {
-        const current = e.currentTarget.dataset.src;
-        const urls = e.currentTarget.dataset.urls;
-        wx.previewImage({
-            current: current,
-            urls: urls
-        });
-    },
-
-    // Grid Selection
-    selectGrid(e) {
-        const { id, rows, cols } = e.currentTarget.dataset;
-
-        this.setData({
-            gridRows: rows,
-            gridCols: cols,
-            selectedGridId: id,
-            // When selecting a grid, we usually want the simple square cut
-            selectedShape: 'square',
-            maskStyle: 'border: 1rpx solid #e0e0e0;',
-            showShapeOverlay: false
-        });
-
-        this.updateGridLines();
-    },
-
-    updateGridLines() {
-        // Grid lines will be dynamically rendered in WXML
-        this.setData({
-            gridRows: this.data.gridRows,
-            gridCols: this.data.gridCols
-        });
-    },
-
-    stopPropagation() {
-        // Prevent modal close when clicking inside
     },
 
     // Choose image from album（唤起统一来源弹窗）
@@ -534,29 +271,26 @@ Page({
         this.setData({ showSourceSheet: false });
     },
 
+    // 宫格 / 形状 微弹窗开关
+    openGridSheet() {
+        this.setData({ showGridSheet: true });
+    },
+    closeGridSheet() {
+        this.setData({ showGridSheet: false });
+    },
+    openShapeSheet() {
+        this.setData({ showShapeSheet: true });
+    },
+    closeShapeSheet() {
+        this.setData({ showShapeSheet: false });
+    },
+
     // 统一弹窗选图完成（组件已做大小校验 + 鉴黄）
     onSourceChosen(e) {
         const path = (e.detail && e.detail.paths || [])[0];
         if (!path) return;
         this.setData({ showSourceSheet: false });
         this.initCropArea(path);
-    },
-
-    // 图片鉴黄检测
-    checkImageNSFW: async function (filePath) {
-        try {
-            // NSFW.checkAndAlert 内部会处理 loading 显示
-            const isSafe = await NSFW.checkAndAlert(filePath, true);
-            return isSafe;
-        } catch (error) {
-            console.error('NSFW 检测失败:', error);
-            wx.showToast({
-                title: '图片检测失败，请重试',
-                icon: 'none',
-                duration: 2000
-            });
-            return false;
-        }
     },
 
     // Initialize crop area with selected image
@@ -653,16 +387,19 @@ Page({
 
     // Grid Selection
     selectGrid(e) {
-        const { id, rows, cols } = e.currentTarget.dataset;
+        const { id, rows, cols, label } = e.currentTarget.dataset;
 
         this.setData({
             gridRows: rows,
             gridCols: cols,
             selectedGridId: id,
+            currentGridLabel: label || '',
             // When selecting a grid, we usually want the simple square cut
             selectedShape: 'square',
+            currentShapeName: '默认',
             maskStyle: 'border: 1rpx solid #e0e0e0;',
-            showShapeOverlay: false
+            showShapeOverlay: false,
+            showGridSheet: false
         });
 
         this.updateCropBoxRatio(rows, cols);
@@ -818,15 +555,8 @@ Page({
         this.setData({ isResizingBox: false, activeCorner: '' });
     },
 
-    // Back navigation
-    goBack() {
-        wx.navigateBack({
-            delta: 1
-        });
-    },
-
     // Save images to album
-    saveImages() {
+    async saveImages() {
         if (!this.data.imagePath) {
             wx.showToast({
                 title: '请先选择图片',
@@ -834,6 +564,9 @@ Page({
             });
             return;
         }
+
+        const allowed = await guardDownload();
+        if (!allowed) return;
 
         wx.showLoading({ title: '生成中...' });
 
@@ -957,10 +690,16 @@ Page({
                         });
                     };
 
-                    // Check if we need to download a mask
-                    if (selectedShape !== 'square' && selectedShape !== 'circle' && shape && shape.maskUrl) {
+                    // Mask 来源：自定义数字用运行时生成的临时文件，本地形状直接用项目内资源，远程形状下载
+                    const maskUrl = shape && shape.maskUrl;
+                    const customMask = this.data.customMaskPath;
+                    if (selectedShape === 'number' && customMask) {
+                        proceedToDraw(customMask);
+                    } else if (selectedShape !== 'square' && selectedShape !== 'circle' && maskUrl && maskUrl.charAt(0) === '/') {
+                        proceedToDraw(maskUrl);
+                    } else if (selectedShape !== 'square' && selectedShape !== 'circle' && maskUrl) {
                         wx.downloadFile({
-                            url: shape.maskUrl,
+                            url: maskUrl,
                             success: (res) => {
                                 if (res.statusCode === 200) {
                                     proceedToDraw(res.tempFilePath);
@@ -1195,6 +934,7 @@ Page({
     doShowShareMenu() {
         wx.showShareImageMenu({
             path: this.data.shareImagePath,
+            success: () => markSharedToday(),
             fail: (err) => {
                 // If user cancels, it often fails with a "cancel" message, which we can ignore
                 if (err.errMsg && err.errMsg.indexOf('cancel') === -1) {
@@ -1205,6 +945,7 @@ Page({
     },
 
     onShareTimeline() {
+        markSharedToday();
         return {
             title: '切多宫格图，让你的朋友圈更精彩！',
             query: '',

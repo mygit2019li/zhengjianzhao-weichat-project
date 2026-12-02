@@ -1,75 +1,81 @@
+/* 九宫格详情：纸本校样页，去掉暗色卡片与高饱和按钮 */
 .container {
   min-height: 100vh;
-  background: #000;
-  padding: 30rpx;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 32rpx 28rpx calc(40rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
 }
 
 .header {
-  margin-bottom: 40rpx;
+  margin-bottom: 32rpx;
 }
 
 .copy-box {
-  background: #1a1a1a;
-  padding: 40rpx 30rpx;
-  border-radius: 20rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.5);
+  padding: 32rpx 28rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius);
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .copy-text {
-  font-size: 32rpx;
-  color: #fff;
-  line-height: 1.6;
+  font-family: var(--serif);
+  font-size: 28rpx;
+  color: var(--ink);
+  line-height: 1.7;
   white-space: pre-wrap;
   display: block;
   margin-bottom: 24rpx;
-  text-align: center;
+  text-align: left;
 }
 
 .copy-btn {
   display: inline-block;
-  font-size: 24rpx;
-  color: #07c160;
-  background: rgba(7, 193, 96, 0.1);
-  padding: 10rpx 28rpx;
-  border-radius: 24rpx;
+  font-size: 23rpx;
+  color: var(--brand);
+  padding: 6rpx 0;
+  border-bottom: 1rpx solid var(--brand);
 }
 
 .grid-container {
-  /* flex: 1; */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20rpx 0;
+  padding: 8rpx 0;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8rpx;
-  width: 600rpx;
-  background: #1a1a1a;
+  width: 100%;
+  max-width: 600rpx;
+  background: var(--surface);
   padding: 12rpx;
-  border-radius: 12rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0,0,0,0.6);
+  border: 1rpx solid var(--line-strong);
+  border-radius: var(--radius);
+  box-sizing: border-box;
 }
 
 .grid-item {
   position: relative;
-  width: 188rpx;
-  height: 188rpx;
-  background: #2c2c2c;
-  border-radius: 8rpx;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--brand-soft);
+  border: 1rpx solid var(--line);
+  border-radius: 4rpx;
   overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .grid-image {
@@ -78,52 +84,58 @@
 }
 
 .grid-placeholder .plus {
-  font-size: 60rpx;
-  color: #444;
+  font-size: 56rpx;
+  color: var(--ink-3);
 }
 
 .hint {
-  margin-top: 40rpx;
-  font-size: 26rpx;
-  color: #666;
+  margin-top: 28rpx;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-3);
 }
 
 .footer {
-  margin-top: 40rpx;
-  padding-bottom: env(safe-area-inset-bottom);
+  margin-top: auto;
+  padding-top: 48rpx;
 }
 
 .save-btn {
-  background: #07c160;
-  color: #fff;
-  border-radius: 44rpx;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 1rpx solid var(--brand);
+  border-radius: var(--radius);
   height: 88rpx;
-  width: 90% !important;
+  width: 100% !important;
   margin: 0 auto;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 32rpx;
+  font-size: 29rpx;
   font-weight: 500;
-  box-shadow: 0 8rpx 20rpx rgba(7, 193, 96, 0.3);
+  letter-spacing: 2rpx;
+  box-shadow: none;
   white-space: nowrap;
+}
+
+.save-btn::after {
+  border: none;
 }
 
 .footer-tip {
   text-align: center;
-  font-size: 22rpx;
-  color: #444;
-  margin-top: 24rpx;
+  font-size: 20rpx;
+  color: var(--ink-3);
+  margin-top: 20rpx;
 }
 
-/* Action Sheet */
 .modal-mask {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0,0,0,0.7);
+  background: rgba(43, 43, 40, 0.52);
   z-index: 1000;
 }
 
@@ -132,11 +144,12 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: #1a1a1a;
-  border-radius: 24rpx 24rpx 0 0;
+  background: var(--surface);
+  border-top: 1rpx solid var(--line-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   z-index: 1001;
   transform: translateY(100%);
-  transition: transform 0.3s ease-out;
+  transition: transform 0.24s ease;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -145,21 +158,21 @@
 }
 
 .action-item {
-  height: 110rpx;
+  height: 104rpx;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 32rpx;
-  color: #fff;
-  border-bottom: 1rpx solid #333;
+  font-size: 28rpx;
+  color: var(--ink);
+  border-bottom: 1rpx solid var(--line);
 }
 
 .action-item:active {
-  background: #252525;
+  background: var(--brand-soft);
 }
 
 .action-item.cancel {
   border-bottom: none;
-  color: #999;
-  border-top: 12rpx solid #000;
+  color: var(--ink-3);
+  border-top: 12rpx solid var(--bg);
 }

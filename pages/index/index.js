@@ -1,656 +1,351 @@
-// 首页逻辑
+// 首页逻辑：文案列表 + 九宫格切图 / 自由拼图 / 台词拼图 / 生日日历
 const { request, BASE_URL } = require('../../utils/request');
-const { checkImageSize } = require('../../utils/util.js');
-const NSFW = require('../../utils/nsfw.js');
-const Privacy = require('../../utils/privacy.js');
+const { markSharedToday, guardDownload } = require('../../utils/share-gate');
 
 Page({
   data: {
-    isLogin: false,
     banners: [],
+    currentBanner: 0,
     baseUrl: BASE_URL,
-
-    // Header State
-    navHeight: 0,
-    statusBarHeight: 0,
-
-    // Puzzle State
-    puzzleImages: [],
-    selectedTemplateIdx: 0,
-    gridTemplates: [],
-    selectedLayoutType: 'horizontal', // 'horizontal', 'vertical', 'grid'
-
-    // Quick Cut State
-    quickCutImages: [],
-
-    hero: {
-      cover: '/images/home/hero.jpg'
-    },
-    primaryCards: [
-      {
-        id: 'grid_puzzle',
-        title: '宫格拼图',
-        subtitle: '将图片拼接在一起',
-        image: '/images/home/card-main.jpg',
-        action: 'startQuickPuzzle'
-      },
-      {
-        id: 'id_photo',
-        title: '拍证件照',
-        subtitle: '在家拍出美丽照',
-        image: '/images/home/card-id-real.jpg',
-        action: 'goToExamRegistration'
-      },
-      {
-        id: 'remove_bg',
-        title: '抠人换背景',
-        subtitle: '一键抠图换背景',
-        image: '/images/home/card-bg-real.jpg',
-        action: 'goToImageEditor'
-      }
-    ],
-    toolGrid: [
-      { id: 'long_puzzle', title: '长图拼接', icon: '/images/icon/stitch-line.svg', action: 'goToLongPuzzle' },
-      { id: 'chat_puzzle', title: '电影感拼图', icon: '/images/icon/messages-line.svg', action: 'goToChatPuzzle' },
-      { id: 'grid_cut', title: '切多宫格图', icon: '/images/icon/layout-grid-line.svg', action: 'goToGridCut' },
-      { id: 'anti_fold', title: '朋友圈防折叠', icon: '/images/icon/moments-shield-line.svg', action: 'goToAntiFold' },
-      { id: 'image_watermark', title: '图片水印', icon: '/images/icon/加字.svg', action: 'goToImageEdit' },
-      { id: 'hide_image', title: '图片裁剪', icon: '/images/icon/crop-line.svg', action: 'goToImageCrop' },
-      { id: 'image_compress', title: '图片压缩', icon: '/images/icon/compress-line.svg', action: 'goToImageCompress' },
-      { id: 'format_convert', title: '格式转换', icon: '/images/icon/transform-line.svg', action: 'goToImageConvert' }
-    ],
-    topicCards: [
-      { id: 'id_watermark', title: '证件加防伪', subtitle: '身份证/驾驶证安全加水印', action: 'goToIdWatermark', theme: 'blue' },
-      { id: 'photo_topic', title: '拍出美丽证件照', subtitle: '在家拍出美丽证件照', action: 'goToExamRegistration', theme: 'mint' },
-      { id: 'edit_topic', title: '图片编辑', subtitle: '加字加贴纸轻松完成', action: 'goToImageEdit', theme: 'purple' },
-      { id: 'puzzle_topic', title: '拼出美好生活', subtitle: '多图排版一键完成', action: 'startQuickPuzzle', theme: 'pink' }
-    ],
-    showPuzzleSourceSheet: false,
-    // 当前弹窗对应的业务场景：puzzle 快捷拼图 / imageEdit 图片编辑 / quickCut 快速切图
-    sourceSheetScene: ''
+    hero: { cover: '/images/home/hero.jpg' },
+    copyCategories: [],
+    currentCopyCategory: '',
+    displayCopyItems: [],
+    momentsData: []
   },
 
-  // 页面加载
-  onLoad: function (options) {
-    this.calculateNavHeight();
-    this.checkLoginStatus();
+  onLoad: function () {
+    this._viewedIds = new Set();
     const cachedBanners = wx.getStorageSync('index_banners') || [];
-    if (cachedBanners.length > 0) {
-      this.setData({
-        banners: cachedBanners
-      });
+    if (cachedBanners.length > 0) this.setData({ banners: cachedBanners });
+    this.getMomentsData();
+  },
+
+  onUnload: function () {
+    if (this._exposureObserver) {
+      this._exposureObserver.disconnect();
+      this._exposureObserver = null;
     }
-    // Initialize empty templates
-    this.updateTemplates(0);
   },
 
-  calculateNavHeight() {
-    const systemInfo = wx.getSystemInfoSync();
-    const menuButtonInfo = wx.getMenuButtonBoundingClientRect();
-    
-    // Status bar height
-    const statusBarHeight = systemInfo.statusBarHeight;
-    
-    // Navigation bar height (Menu button top - Status bar height) * 2 + Menu button height
-    // This gives us the content height of the nav bar (excluding status bar)
-    const navContentHeight = (menuButtonInfo.top - statusBarHeight) * 2 + menuButtonInfo.height;
-    
-    // Total Nav Height
-    const totalNavHeight = statusBarHeight + navContentHeight;
-
-    this.setData({
-      statusBarHeight: statusBarHeight,
-      navHeight: totalNavHeight,
-      navContentHeight: navContentHeight
-    });
-  },
-
-  // 页面显示
   onShow: function () {
-    this.checkLoginStatus();
     this.getBanners();
   },
 
-  // 检查登录状态
-  checkLoginStatus: function () {
-    const isLogin = wx.getStorageSync('isLogin') || false;
-    this.setData({
-      isLogin: isLogin
+  onPageScroll(e) {
+    this._scrollTop = e.scrollTop;
+  },
+
+  onBannerChange(e) {
+    this.setData({ currentBanner: e.detail ? e.detail.current : 0 });
+  },
+
+  scrollToCopywriting() {
+    wx.createSelectorQuery().in(this).select('#copywriting').boundingClientRect((rect) => {
+      if (rect) wx.pageScrollTo({ scrollTop: rect.top + (this._scrollTop || 0) - 20, duration: 300 });
+    }).exec();
+  },
+
+
+  getMomentsData: async function () {
+    try {
+      const res = await request({ url: '/moments/publicList' });
+      if (res.code !== 0) return;
+      const list = (res.data && res.data.list) || [];
+      if (!Array.isArray(list) || list.length === 0) return;
+
+      const momentsData = list.map(entry => {
+        const categoryName = typeof entry.category === 'object' ? entry.category.name : entry.category;
+        const items = Array.isArray(entry.items) ? entry.items.map(item => {
+          let images = [];
+          try {
+            images = typeof item.images === 'string' ? JSON.parse(item.images || '[]') : (item.images || []);
+            images = images.map(img => {
+              if (img.startsWith('http')) return img;
+              const baseUrl = BASE_URL.replace(/\/$/, '');
+              return `${baseUrl}/${img.replace(/^\//, '')}`;
+            });
+          } catch (e) {
+            console.error('Parse images failed', e);
+          }
+          // 微信朋友圈最多展示 9 张图
+          images = images.slice(0, 9);
+          const text = String(item.text || '');
+          return {
+            ...item,
+            images,
+            // 单图默认样式，首屏即可见；后面按原图比例再校正
+            singleImageStyle: 'width: 400rpx; height: 300rpx;',
+            isExpanded: false,
+            hasText: text.trim().length > 0,
+            showExpandBtn: text.split(/\r\n|\r|\n/).length > 6 || text.length > 100,
+            viewCount: Number(item.viewCount || item.readCount || item.views || 0),
+            downloadCount: Number(item.downloadCount || item.downloads || 0)
+          };
+        }) : [];
+        return { category: categoryName, items };
+      });
+
+      this.setData({
+        momentsData,
+        copyCategories: momentsData.map(t => t.category),
+        currentCopyCategory: momentsData[0].category,
+        displayCopyItems: momentsData[0].items
+      }, () => {
+        this.initExposureObserver();
+        this.resolveSingleImageSizes();
+      });
+    } catch (err) {
+      console.error('获取朋友圈文案失败', err);
+    }
+  },
+
+  // 单图按原图比例校正宽高：横图限宽 400rpx、竖图限高 500rpx。
+  // 必须在 setData 之后跑，用索引路径更新，避免异步回调拿到旧引用。
+  resolveSingleImageSizes: function () {
+    const momentsData = this.data.momentsData;
+    momentsData.forEach((category, ci) => {
+      category.items.forEach((item, ii) => {
+        if (!item.images || item.images.length !== 1) return;
+        wx.getImageInfo({
+          src: item.images[0],
+          success: (res) => {
+            if (!res.width || !res.height) return;
+            const ratio = res.width / res.height;
+            let w, h;
+            if (ratio >= 1) {
+              w = 400;
+              h = Math.round(400 / ratio);
+            } else {
+              h = 500;
+              w = Math.round(500 * ratio);
+            }
+            const style = `width: ${w}rpx; height: ${h}rpx;`;
+            const patch = {
+              [`momentsData[${ci}].items[${ii}].singleImageStyle`]: style
+            };
+            // 当前展示的分类同步更新，切换分类后回调也能命中
+            const currentIndex = momentsData.findIndex(t => t.category === this.data.currentCopyCategory);
+            if (ci === currentIndex) {
+              patch[`displayCopyItems[${ii}].singleImageStyle`] = style;
+            }
+            this.setData(patch);
+          },
+          fail: () => {
+            // 保持默认的 400x300 占位，图片区域不会为空
+          }
+        });
+      });
     });
   },
 
-  // Puzzle Logic
-  choosePuzzleImages() {
-    const count = 9 - this.data.puzzleImages.length;
-    if (count <= 0) {
-      wx.showToast({ title: '最多支持9张图片', icon: 'none' });
-      return;
+  selectCopyCategory(e) {
+    const category = e.currentTarget.dataset.category;
+    const categoryData = this.data.momentsData.find(t => t.category === category);
+    this.setData({
+      currentCopyCategory: category,
+      displayCopyItems: categoryData ? categoryData.items : []
+    }, () => this.initExposureObserver());
+  },
+
+  // 文案卡片曝光计一次阅读，同一条在一次会话内只计一次
+  initExposureObserver: function () {
+    if (!wx.createIntersectionObserver) return;
+    if (this._exposureObserver) {
+      this._exposureObserver.disconnect();
+      this._exposureObserver = null;
     }
+    this._exposureObserver = wx.createIntersectionObserver(this, { thresholds: [0.3] });
+    this._exposureObserver.relativeToViewport().observe('.moments-item', (res) => {
+      if (!res.intersectionRatio || res.intersectionRatio < 0.3) return;
+      const id = res.dataset.id;
+      if (!id || this._viewedIds.has(id)) return;
+      this._viewedIds.add(id);
+      this.reportCount(id, 'view');
+    });
+  },
 
-    wx.chooseImage({
-      count: count,
-      sizeType: ['original', 'compressed'],
-      sourceType: ['album', 'camera'],
-      success: async (res) => {
-        if (!checkImageSize(res.tempFiles)) return;
-
-        const isSafe = await NSFW.checkImagesAndAlert(res.tempFilePaths);
-        if (!isSafe) return;
-
-        const newImages = [...this.data.puzzleImages, ...res.tempFilePaths];
-        this.setData({ puzzleImages: newImages });
-        this.updateTemplates(newImages.length);
+  // 计数上报：静默请求，失败不打扰用户
+  reportCount: function (id, type) {
+    if (!id || !type) return;
+    wx.request({
+      url: BASE_URL.replace(/\/$/, '') + '/moments/count',
+      method: 'POST',
+      data: { id: id, type: type },
+      header: { 'content-type': 'application/json' },
+      success: (res) => {
+        if (res && res.data && res.data.code === 0) {
+          this.bumpCount(id, type === 'view' ? 'viewCount' : 'downloadCount');
+        }
       },
-      fail: (err) => {
-        Privacy.handlePrivacyError(err);
+      fail: () => {}
+    });
+  },
+
+  // 本地即时 +1，用路径写法保持对象引用不变（避免影响单图比例回调）
+  bumpCount: function (id, key) {
+    const patch = {};
+    const displayIndex = this.data.displayCopyItems.findIndex(it => String(it.id) === String(id));
+    if (displayIndex !== -1) {
+      patch[`displayCopyItems[${displayIndex}].${key}`] = (Number(this.data.displayCopyItems[displayIndex][key]) || 0) + 1;
+    }
+    this.data.momentsData.forEach((cat, ci) => {
+      const ii = cat.items.findIndex(it => String(it.id) === String(id));
+      if (ii !== -1) {
+        patch[`momentsData[${ci}].items[${ii}].${key}`] = (Number(cat.items[ii][key]) || 0) + 1;
       }
     });
+    if (Object.keys(patch).length) this.setData(patch);
   },
 
-  removePuzzleImage(e) {
+  toggleText(e) {
     const index = e.currentTarget.dataset.index;
-    const newImages = [...this.data.puzzleImages];
-    newImages.splice(index, 1);
-    this.setData({ puzzleImages: newImages });
-    this.updateTemplates(newImages.length);
+    const items = this.data.displayCopyItems;
+    const item = items[index];
+    if (!item) return;
+    const newItem = { ...item, isExpanded: !item.isExpanded };
+    const updatedDisplayItems = [...items];
+    updatedDisplayItems[index] = newItem;
+    const momentsData = this.data.momentsData;
+    const categoryIndex = momentsData.findIndex(c => c.category === this.data.currentCopyCategory);
+    if (categoryIndex !== -1) momentsData[categoryIndex].items[index] = newItem;
+    this.setData({ displayCopyItems: updatedDisplayItems, momentsData });
   },
 
-  updateTemplates(count) {
-    if (count === 0) {
-      this.setData({ gridTemplates: [] });
+  copyToClipboard(e) {
+    const content = e.currentTarget.dataset.content;
+    if (!content || !String(content).trim()) {
+      wx.showToast({ title: '暂无可复制文案', icon: 'none' });
       return;
     }
-
-    const templates = [];
-    
-    // 1. Horizontal (All in one row)
-    const horizontalSlots = [];
-    const w = 100 / count;
-    for (let i = 0; i < count; i++) {
-      horizontalSlots.push({ x: i * w, y: 0, w: w, h: 100 });
-    }
-    templates.push({ name: '横向拼接', type: 'horizontal', slots: horizontalSlots });
-
-    // 2. Vertical (All in one column)
-    const verticalSlots = [];
-    const h = 100 / count;
-    for (let i = 0; i < count; i++) {
-      verticalSlots.push({ x: 0, y: i * h, w: 100, h: h });
-    }
-    templates.push({ name: '垂直拼接', type: 'vertical', slots: verticalSlots });
-
-    // 3. Grid (Square-ish)
-    const cols = Math.ceil(Math.sqrt(count));
-    const rows = Math.ceil(count / cols);
-    const gridSlots = [];
-    const cellW = 100 / cols;
-    const cellH = 100 / rows;
-    
-    // Simple grid fill
-    for (let i = 0; i < count; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      gridSlots.push({ 
-        x: col * cellW, 
-        y: row * cellH, 
-        w: cellW, 
-        h: cellH 
-      });
-    }
-    
-    // Adjust last row if not full? For now simple grid.
-    // If we have 3 images, 2x2 grid -> 2 in row 1, 1 in row 2.
-    // For "Square Grid", we might want to fill the space. 
-    // Let's stick to simple grid logic for now as requested "Multi-grid Square".
-    templates.push({ name: '多宫格', type: 'grid', slots: gridSlots });
-
-    this.setData({ gridTemplates: templates });
-    
-    // Persist selection type
-    const currentType = this.data.selectedLayoutType;
-    const foundIndex = templates.findIndex(t => t.type === currentType);
-    
-    if (foundIndex !== -1) {
-      this.setData({ selectedTemplateIdx: foundIndex });
-    } else {
-      // Default to horizontal if not found (shouldn't happen with these 3 fixed types)
-      this.setData({ selectedTemplateIdx: 0, selectedLayoutType: 'horizontal' });
-    }
+    wx.setClipboardData({ data: content, success: () => wx.showToast({ title: '已复制，去发圈吧', icon: 'none' }) });
   },
 
-  selectTemplate(e) {
-    const idx = e.currentTarget.dataset.index;
-    const template = this.data.gridTemplates[idx];
-    this.setData({ 
-      selectedTemplateIdx: idx,
-      selectedLayoutType: template.type 
+  // 点击文案卡片进入详情页：一次拿齐正文 + 全部配图
+  goToDetail(e) {
+    const index = Number(e.currentTarget.dataset.index);
+    const item = this.data.displayCopyItems[index];
+    if (!item) return;
+    const related = this.data.displayCopyItems
+      .filter((it, i) => i !== index && it.hasText)
+      .slice(0, 5);
+    wx.navigateTo({
+      url: '/pages/moments-detail/index',
+      success: (res) => {
+        res.eventChannel.emit('acceptDataFromOpener', { item, related });
+      },
+      fail: () => wx.showToast({ title: '页面打开失败', icon: 'none' })
     });
   },
 
-  // Save Puzzle Result
-  savePuzzle() {
-    if (this.data.puzzleImages.length === 0) return;
-    
-    wx.showLoading({ title: '生成中...' });
-    
-    // We need to use canvas to draw. 
-    // Since we are on index page, we need an offscreen canvas in wxml.
-    const query = wx.createSelectorQuery();
-    query.select('#homePuzzleCanvas')
-      .fields({ node: true, size: true })
-      .exec((res) => {
-        if (!res[0]) {
-          wx.hideLoading();
+  previewImage(e) {
+    wx.previewImage({
+      current: e.currentTarget.dataset.src,
+      urls: e.currentTarget.dataset.urls
+    });
+  },
+
+  async downloadAllImages(e) {
+    const index = e.currentTarget.dataset.index;
+    const item = this.data.displayCopyItems[index];
+    if (!item || !item.images || item.images.length === 0) {
+      wx.showToast({ title: '该条文案没有配套图片', icon: 'none' });
+      return;
+    }
+    const allowed = await guardDownload();
+    if (!allowed) return;
+    this.downloadAllImagesInternal(index);
+  },
+
+  downloadAllImagesInternal(index) {
+    const item = this.data.displayCopyItems[index];
+    if (!item || !item.images || item.images.length === 0) return;
+    wx.showLoading({ title: '保存中...' });
+    this.saveToAlbum(item.images).then(() => {
+      wx.hideLoading();
+      this.reportCount(item.id, 'download');
+      wx.showModal({
+        title: '保存成功',
+        content: `已成功保存${item.images.length}张图片到相册`,
+        showCancel: false
+      });
+    }).catch(() => wx.hideLoading());
+  },
+
+  saveToAlbum(imagePaths) {
+    return new Promise((resolve, reject) => {
+      wx.getSetting({
+        success: (res) => {
+          if (!res.authSetting['scope.writePhotosAlbum']) {
+            wx.authorize({
+              scope: 'scope.writePhotosAlbum',
+              success: () => this.saveImagesSequentially(imagePaths).then(resolve).catch(reject),
+              fail: () => {
+                wx.showModal({
+                  title: '需要相册权限',
+                  content: '请在设置中开启相册权限',
+                  confirmText: '去设置',
+                  success: (r) => { if (r.confirm) wx.openSetting(); }
+                });
+                reject(new Error('Permission denied'));
+              }
+            });
+          } else {
+            this.saveImagesSequentially(imagePaths).then(resolve).catch(reject);
+          }
+        }
+      });
+    });
+  },
+
+  saveImagesSequentially(imagePaths) {
+    return new Promise((resolve) => {
+      let savedCount = 0;
+      const saveNext = (index = 0) => {
+        if (index >= imagePaths.length) {
+          wx.showToast({ title: `已保存${savedCount}张图片`, icon: 'success' });
+          resolve();
           return;
         }
-        
-        const canvas = res[0].node;
-        const ctx = canvas.getContext('2d');
-        const dpr = wx.getSystemInfoSync().pixelRatio;
-        
-        // Output size (High Res)
-        const baseSize = 1080;
-        let width = baseSize;
-        let height = baseSize;
-        
-        // Adjust canvas size based on template type?
-        // For horizontal/vertical, we might want different aspect ratios.
-        // For simplicity, let's keep it square or adapt slightly?
-        // User didn't specify ratio control on home page, so let's try to fit content.
-        
-        // Actually, for "Horizontal", we probably want wide. For "Vertical", tall.
-        // Let's adapt canvas size to the template logic.
-        // But the preview is square-ish.
-        // Let's use a dynamic aspect ratio for the output.
-        
-        const template = this.data.gridTemplates[this.data.selectedTemplateIdx];
-        
-        // Calculate ideal ratio based on images? 
-        // For V1, let's stick to 1:1 canvas for Grid, and dynamic for Stitch?
-        // "Horizontal Stitching" usually implies keeping image ratios.
-        // But the requirement says "Templates... Horizontal Stitching".
-        // In the previous `pintu` logic, we drew into slots.
-        
-        // Let's assume standard 1:1 output for "Grid" mode, 
-        // but for "Horizontal/Vertical", maybe we should just use the 1:1 container logic for now 
-        // to keep it simple and consistent with the preview.
-        // Or better:
-        if (template.type === 'horizontal') {
-           height = baseSize / this.data.puzzleImages.length; // Example: 3 images -> 3:1 ratio? No, 1080x(1080/3)
-           // Actually if we want to show full images, we need their ratios.
-           // Without image metadata loaded, we assume square slots.
-           // Let's stick to a fixed canvas size (e.g. 1080x1080) and fit images into the defined slots.
-           // This matches the "Preview" which is likely a square container.
-        }
-        
-        canvas.width = width;
-        canvas.height = height;
-        
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, width, height);
-        
-        const drawPromises = template.slots.map((slot, idx) => {
-          const imgPath = this.data.puzzleImages[idx];
-          if (!imgPath) return Promise.resolve();
-          
-          return new Promise((resolveImg) => {
-            const img = canvas.createImage();
-            img.src = imgPath;
-            img.onload = () => {
-              const dx = (slot.x / 100) * width;
-              const dy = (slot.y / 100) * height;
-              const dw = (slot.w / 100) * width;
-              const dh = (slot.h / 100) * height;
-              
-              // Aspect Fill
-              const imgRatio = img.width / img.height;
-              const areaRatio = dw / dh;
-              let sx, sy, sw, sh;
-              
-              if (imgRatio > areaRatio) {
-                sh = img.height;
-                sw = sh * areaRatio;
-                sy = 0;
-                sx = (img.width - sw) / 2;
-              } else {
-                sw = img.width;
-                sh = sw / areaRatio;
-                sx = 0;
-                sy = (img.height - sh) / 2;
-              }
-              
-              ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
-              resolveImg();
-            };
-            img.onerror = resolveImg;
+        const filePath = imagePaths[index];
+        const proceedToSave = (localPath) => {
+          wx.saveImageToPhotosAlbum({
+            filePath: localPath,
+            success: () => { savedCount++; saveNext(index + 1); },
+            fail: () => saveNext(index + 1)
           });
-        });
-        
-        Promise.all(drawPromises).then(() => {
-          wx.canvasToTempFilePath({
-            canvas,
+        };
+        if (filePath.startsWith('http')) {
+          wx.downloadFile({
+            url: filePath,
             success: (res) => {
-              wx.hideLoading();
-              wx.saveImageToPhotosAlbum({
-                filePath: res.tempFilePath,
-                success: () => wx.showToast({ title: '保存成功', icon: 'success' }),
-                fail: () => wx.previewImage({ urls: [res.tempFilePath] })
-              });
+              if (res.statusCode === 200) proceedToSave(res.tempFilePath);
+              else saveNext(index + 1);
             },
-            fail: () => wx.hideLoading()
+            fail: () => saveNext(index + 1)
           });
-        });
-      });
-  },
-
-  // Navigation Methods
-  handleHomeCardTap(e) {
-    const { action, url, type } = e.currentTarget.dataset;
-    if (action && typeof this[action] === 'function') {
-      this[action]();
-      return;
-    }
-
-    if (url) {
-      if (type === 'tab') {
-        wx.switchTab({ url });
-      } else {
-        wx.navigateTo({ url });
-      }
-      return;
-    }
-
-    this.goToMoreTools();
-  },
-
-  startQuickPuzzle() {
-    this.setData({ showPuzzleSourceSheet: true, sourceSheetScene: 'puzzle' });
-  },
-
-  closePuzzleSourceSheet() {
-    this.setData({ showPuzzleSourceSheet: false });
-  },
-
-  // 打开图片来源弹窗（统一组件），scene 标记选完后的去向
-  openImageSourceSheet(scene) {
-    this.setData({ showPuzzleSourceSheet: true, sourceSheetScene: scene });
-  },
-
-  // 弹窗选图完成：组件已做大小校验 + 鉴黄，这里按场景分发
-  onImageSourceChosen(e) {
-    const paths = (e.detail && e.detail.paths) || [];
-    if (!paths.length) return;
-
-    switch (this.data.sourceSheetScene) {
-      case 'puzzle':
-        this.navigateToPuzzle(paths);
-        break;
-      case 'imageEdit':
-        wx.navigateTo({
-          url: `/pages/image-edit/index?image=${encodeURIComponent(paths[0])}`
-        });
-        break;
-      case 'quickCut':
-        this.setData({ quickCutImages: paths });
-        break;
-    }
-  },
-
-  navigateToPuzzle(tempFilePaths) {
-    if (!tempFilePaths || tempFilePaths.length === 0) return;
-    
-    wx.navigateTo({
-      url: '/pages/pintu/index',
-      success: (res) => {
-        res.eventChannel.emit('acceptDataFromOpenerPage', {
-          images: tempFilePaths,
-          prechecked: true
-        });
-      }
+        } else {
+          proceedToSave(filePath);
+        }
+      };
+      saveNext();
     });
   },
 
-  goToLongPuzzle() {
-    wx.navigateTo({
-      url: '/pages/long-puzzle/index'
-    });
-  },
+  goToJiugongge() { wx.navigateTo({ url: '/pages/jiugongge/index' }); },
+  goToPintu() { wx.navigateTo({ url: '/pages/pintu/index' }); },
+  goToSubtitlePuzzle() { wx.navigateTo({ url: '/pages/subtitle-puzzle/index' }); },
+  goToBirthdayCalendar() { wx.navigateTo({ url: '/pages/birthday-calendar/index' }); },
 
-  goToChatPuzzle() {
-    wx.navigateTo({
-      url: '/pages/subtitle-puzzle/index'
-    });
-  },
-
-  goToImageCrop() {
-    wx.navigateTo({
-      url: '/pages/image-crop/index'
-    });
-  },
-
-  goToImageEdit() {
-    this.openImageSourceSheet('imageEdit');
-  },
-
-  goToGridCut() {
-     wx.navigateTo({
-        url: '/pages/grid-cut/index'
-      });
-  },
-
-  goToMomentsCopy() {
-    wx.switchTab({
-      url: '/pages/moments-copy/index'
-    });
-  },
-
-  goToImageCompress() {
-    wx.navigateTo({
-      url: '/pages/compress/index'
-    });
-  },
-
-  goToImageConvert() {
-    wx.navigateTo({
-      url: '/pages/convert/index'
-    });
-  },
-
-  // 跳转到生日日历
-  goToBirthdayCalendar() {
-    wx.navigateTo({
-      url: '/pages/birthday-calendar/index'
-    });
-  },
-
-  // 跳转到证件照制作
-  goToIdPhoto() {
-    wx.navigateTo({
-      url: '/pages/idphoto/index'
-    });
-  },
-
-  // 更多工具
-  goToMoreTools() {
-    wx.showToast({
-      title: '更多工具即将上线',
-      icon: 'none'
-    });
-  },
-
-  // 快速切图 - 选择图片
-  goToQuickGridCut() {
-    this.openImageSourceSheet('quickCut');
-  },
-
-  // 重新选择快速切图图片
-  reselectQuickCut() {
-    this.setData({
-      quickCutImages: []
-    });
-    this.goToQuickGridCut();
-  },
-
-  // 执行快速切图
-  doQuickCut() {
-    if (!this.data.quickCutImages.length) {
-      wx.showToast({ title: '请先选择图片', icon: 'none' });
-      return;
-    }
-
-    const imagePath = this.data.quickCutImages[0];
-    
-    wx.navigateTo({
-      url: '/pages/grid-cut/index',
-      success: (res) => {
-        // 传递图片数据到九宫格页面
-        res.eventChannel.emit('acceptDataFromOpenerPage', {
-          image: imagePath,
-          autoCut: true
-        });
-      }
-    });
-  },
-
-  // 证件照快速制作功能
-  goToExamRegistration: function () {
-    wx.navigateTo({
-      url: '/pages/idphoto/index'
-    });
-  },
-
-  // 一键换底色 (New Page)
-  goToImageEditor: function () {
-    wx.navigateTo({
-      url: '/pages/image-editor/index'
-    });
-  },
-
-  // 一键换底色 (Old Logic - Deprecated for card, but kept for reference if needed)
-  goToQuickMake: function () {
-    wx.navigateTo({
-      url: '/pages/idphoto/index?module=changeBg'
-    });
-  },
-
-  // 拼图功能 (自由拼接)
-  goToGridPuzzle: function () {
-    wx.navigateTo({
-      url: '/pages/pintu/index'
-    });
-  },
-
-  // 生成朋友圈九宫格
-  goToJiugongge: function () {
-    wx.navigateTo({
-      url: '/pages/moments-copy/index'
-    });
-  },
-
-  // 朋友圈防折叠
-  goToAntiFold: function () {
-    wx.navigateToMiniProgram({
-      appId: 'wx239668ffaba0edfd',
-      path: 'pages/index/index',
-      success(res) {
-        console.log('跳转成功', res);
-      },
-      fail(err) {
-        console.error('跳转失败', err);
-        wx.showToast({ title: '跳转失败', icon: 'none' });
-      }
-    });
-  },
-
-  // 证件加水印
-  goToIdWatermark: function () {
-    wx.navigateTo({
-      url: '/pages/id-watermark/index'
-    });
-  },
-
-  // 关键字搜索
-  goToSearch: function () {
-    wx.navigateTo({
-      url: '/pages/search/index'
-    });
-  },
-
-  // 我的作品
-  goToMyWorks: function () {
-    wx.navigateTo({
-      url: '/pages/my-works/index'
-    });
-  },
-
-  // 功能入口点击处理
-  handleEntryTap: function (e) {
-    const item = e.currentTarget.dataset.item;
-    if (!item.url) {
-      wx.showToast({
-        title: '功能即将上线',
-        icon: 'none'
-      });
-      return;
-    }
-
-    if (item.type === 'tab') {
-      // 如果是 tab 类型，使用 switchTab
-      wx.switchTab({
-        url: item.url
-      });
-    } else {
-      // 否则使用 navigateTo
-      wx.navigateTo({
-        url: item.url
-      });
-    }
-  },
-
-  // 立即登录
-  goToLogin: function () {
-    wx.navigateTo({
-      url: '/pages/login/index'
-    });
-  },
-
-  // 切换到首页（底部导航）
-  switchToHome: function () {
-    wx.switchTab({
-      url: '/pages/index/index'
-    });
-  },
-
-  // 切换到探索（底部导航）
-  switchToExplore: function () {
-    wx.switchTab({
-      url: '/pages/explore/index'
-    });
-  },
-
-  // 切换到我的（底部导航）
-  switchToMy: function () {
-    wx.switchTab({
-      url: '/pages/my/index'
-    });
-  },
-
-  // 获取轮播图
   getBanners: async function () {
     try {
-      const res = await request({
-        url: '/banner/publicList'
-      });
-      if (res.code === 0) {
+      const res = await request({ url: '/banner/publicList' });
+      if (res.code === 0 && Array.isArray(res.data && res.data.list)) {
         const banners = res.data.list.map(item => {
-          if (item.url && !item.url.startsWith('http')) {
-            item.url = BASE_URL + '/' + item.url;
-          }
+          if (item.url && !item.url.startsWith('http')) item.url = BASE_URL + '/' + item.url;
           return item;
         });
-        this.setData({
-          banners: banners
-        });
+        this.setData({ banners });
         wx.setStorageSync('index_banners', banners);
       }
     } catch (err) {
@@ -659,11 +354,7 @@ Page({
   },
 
   getTabPageSet() {
-    return new Set([
-      '/pages/index/index',
-      '/pages/moments-copy/index',
-      '/pages/my/index'
-    ]);
+    return new Set(['/pages/index/index', '/pages/my/index']);
   },
 
   normalizeMiniProgramPath(rawLink) {
@@ -686,305 +377,64 @@ Page({
   navigateByMiniProgramLink(link) {
     const normalized = this.normalizeMiniProgramPath(link);
     if (!normalized) return;
-
     if (/^https?:\/\//i.test(normalized)) {
       if (this.isWechatArticleLink(normalized)) {
         wx.navigateTo({
           url: `/pages/webview/index?url=${encodeURIComponent(normalized)}`,
-          fail: () => {
-            wx.showToast({
-              title: '文章打开失败',
-              icon: 'none'
-            });
-          }
+          fail: () => wx.showToast({ title: '文章打开失败', icon: 'none' })
         });
         return;
       }
-      wx.showToast({
-        title: '暂不支持该外链',
-        icon: 'none'
-      });
+      wx.showToast({ title: '暂不支持该外链', icon: 'none' });
       return;
     }
-
     const pagePath = this.getPagePathOnly(normalized);
-    const tabPages = this.getTabPageSet();
-
-    if (tabPages.has(pagePath)) {
-      wx.switchTab({
-        url: pagePath,
-        fail: () => {
-          wx.reLaunch({ url: pagePath });
-        }
-      });
+    if (this.getTabPageSet().has(pagePath)) {
+      wx.switchTab({ url: pagePath, fail: () => wx.reLaunch({ url: pagePath }) });
       return;
     }
-
     wx.navigateTo({
       url: normalized,
-      fail: () => {
-        wx.redirectTo({
-          url: normalized,
-          fail: () => {
-            wx.showToast({
-              title: '页面跳转失败',
-              icon: 'none'
-            });
-          }
-        });
+      fail: () => wx.redirectTo({
+        url: normalized,
+        fail: () => wx.showToast({ title: '页面跳转失败', icon: 'none' })
+      })
+    });
+  },
+
+  // 图片 / 视频去水印：跳转外部小程序
+  goToWatermark: function () {
+    wx.navigateToMiniProgram({
+      appId: 'wx239668ffaba0edfd',
+      path: 'pages/index/index',
+      fail(err) {
+        console.error('跳转去水印小程序失败', err);
+        wx.showToast({ title: '跳转失败', icon: 'none' });
       }
     });
   },
 
-  // 点击轮播图
   onBannerTap: function (e) {
     const link = e.currentTarget.dataset.link;
-    if (link) {
-      this.navigateByMiniProgramLink(link);
-    }
+    if (link) this.navigateByMiniProgramLink(link);
   },
 
-  // 分享给朋友
   onShareAppMessage: function () {
+    markSharedToday();
     return {
-      title: '证件照助手 - 一键制作精美证件照',
-      desc: '轻松制作各类证件照，支持多种尺寸和背景色，证件照制作从未如此简单！',
+      title: '朋友圈九宫格 - 精选文案一键复制',
+      desc: '朋友圈文案、九宫格切图、拼图配图，发圈素材一次搞定。',
       path: '/pages/index/index',
-      imageUrl: '/images/icon/分享.svg' // 使用现有的分享图标
-    };
-  },
-
-  // 分享到朋友圈
-  onShareTimeline: function () {
-    return {
-      title: '证件照助手 - 一键制作精美证件照',
-      query: 'from=timeline',
       imageUrl: '/images/icon/分享.svg'
     };
   },
 
-  getMomentsData: async function () {
-    try {
-      const res = await request({
-        url: '/moments/publicList'
-      });
-      
-      console.log('朋友圈文案API返回:', res);
-      
-      if (res.code === 0 && res.data && Array.isArray(res.data.list)) {
-        const firstTabItems = [];
-        if (res.data.list.length > 0) {
-          const firstTab = res.data.list[0];
-          if (Array.isArray(firstTab.items)) {
-            firstTab.items.forEach(item => {
-              let images = [];
-              try {
-                // 检查是否有 images 字段
-                if (item.images) {
-                  if (typeof item.images === 'string') {
-                    // 如果是字符串，则解析为JSON
-                    images = JSON.parse(item.images);
-                  } else if (Array.isArray(item.images)) {
-                    // 如果是数组，直接使用
-                    images = item.images;
-                  }
-                  
-                  // 处理图片URL
-                  images = images.map(img => {
-                    if (typeof img === 'string') {
-                      if (img.startsWith('http')) {
-                        return img;
-                      } else {
-                        const baseUrl = BASE_URL.replace(/\/$/, '');
-                        const imgPath = img.replace(/^\//, '');
-                        return `${baseUrl}/${imgPath}`;
-                      }
-                    }
-                    return img;
-                  });
-                }
-              } catch (e) {
-                console.error('Parse images failed', e);
-                images = []; // 解析失败时使用空数组
-              }
-              firstTabItems.push({ ...item, images });
-            });
-          }
-        }
-        
-        const displayMoments = firstTabItems.slice(0, this.data.initialPageSize);
-        console.log('展示的朋友圈文案:', displayMoments);
-        this.setData({
-          displayMoments: displayMoments,
-          allMoments: firstTabItems,
-          currentPage: 1
-        });
-      } else {
-        console.error('API返回数据格式错误', res);
-        this.setData({
-          displayMoments: [],
-          allMoments: [],
-          currentPage:1
-        });
-      }
-    } catch (err) {
-      console.error('获取朋友圈文案失败', err);
-      this.setData({
-        displayMoments: [],
-        allMoments: [],
-        currentPage:1
-      });
-    }
-  },
-
-  goToMomentDetail: function (e) {
-    const index = e.currentTarget.dataset.index;
-    const item = this.data.displayMoments[index];
-    
-    getApp().globalData = getApp().globalData || {};
-    getApp().globalData.selectedMomentItem = item;
-    
-    wx.navigateTo({
-      url: '/pages/jiugongge/detail/index'
-    });
-  },
-
-  loadMore: function () {
-    const { pageSize, allMoments, displayMoments } = this.data;
-    
-    // 如果已经展示了所有数据，不再加载
-    if (displayMoments.length >= allMoments.length) {
-      return;
-    }
-
-    const currentCount = displayMoments.length;
-    const end = currentCount + pageSize;
-    
-    const newItems = allMoments.slice(currentCount, end);
-    const updatedDisplay = [...displayMoments, ...newItems];
-      
-    this.setData({
-      displayMoments: updatedDisplay
-    });
-  },
-
-  // 复制文案
-  copyMomentText: function (e) {
-    const text = e.currentTarget.dataset.text;
-    if (!text) return;
-    wx.setClipboardData({
-      data: text,
-      success: function () {
-        wx.showToast({
-          title: '文案已复制',
-          icon: 'success',
-          duration: 1500
-        });
-      }
-    });
-  },
-
-  // 预览图片
-  previewImage: function (e) {
-    const current = e.currentTarget.dataset.current;
-    const urls = e.currentTarget.dataset.urls;
-    wx.previewImage({
-      current: current,
-      urls: urls
-    });
-  },
-
-  // 一键保存图片
-  downloadMomentImages: async function (e) {
-    const images = e.currentTarget.dataset.images;
-    if (!images || images.length === 0) return;
-
-    // 检查权限
-    try {
-      const setting = await new Promise((resolve, reject) => {
-        wx.getSetting({ success: resolve, fail: reject });
-      });
-      
-      if (!setting.authSetting['scope.writePhotosAlbum']) {
-        try {
-          await new Promise((resolve, reject) => {
-            wx.authorize({
-              scope: 'scope.writePhotosAlbum',
-              success: resolve,
-              fail: reject
-            });
-          });
-        } catch (err) {
-          wx.showModal({
-            title: '提示',
-            content: '需要保存图片到相册的权限，请在设置中开启',
-            success: (res) => {
-              if (res.confirm) {
-                wx.openSetting();
-              }
-            }
-          });
-          return;
-        }
-      }
-    } catch (err) {
-      console.error('权限检查失败', err);
-      // 继续尝试，可能会自动弹窗
-    }
-
-    wx.showLoading({
-      title: '正在保存...',
-      mask: true
-    });
-
-    let successCount = 0;
-    let failCount = 0;
-
-    for (let i = 0; i < images.length; i++) {
-      const imgUrl = images[i];
-      try {
-        // 下载图片
-        const downloadRes = await new Promise((resolve, reject) => {
-          wx.downloadFile({
-            url: imgUrl,
-            success: resolve,
-            fail: reject
-          });
-        });
-
-        if (downloadRes.statusCode === 200) {
-          // 保存到相册
-          await new Promise((resolve, reject) => {
-            wx.saveImageToPhotosAlbum({
-              filePath: downloadRes.tempFilePath,
-              success: resolve,
-              fail: reject
-            });
-          });
-          successCount++;
-        } else {
-          failCount++;
-        }
-      } catch (err) {
-        console.error('保存图片失败', imgUrl, err);
-        failCount++;
-      }
-    }
-
-    wx.hideLoading();
-
-    if (failCount === 0) {
-      wx.showToast({
-        title: '全部保存成功',
-        icon: 'success'
-      });
-    } else {
-      wx.showToast({
-        title: `成功${successCount}张,失败${failCount}张`,
-        icon: 'none'
-      });
-    }
-  },
-
-
+  onShareTimeline: function () {
+    markSharedToday();
+    return {
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      query: 'from=timeline',
+      imageUrl: '/images/icon/分享.svg'
+    };
+  }
 });

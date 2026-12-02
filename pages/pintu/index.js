@@ -1,8 +1,9 @@
 const NSFW = require('../../utils/nsfw.js');
 const ContentSecurity = require('../../utils/content-security.js');
 const { getTemplateId, getTemplateOptions } = require('./templates.js');
-const { buildPuzzleRenderModel } = require('../../utils/puzzle/render-model.js');
+const { buildPuzzleRenderModel, DEFAULT_BACKGROUND } = require('../../utils/puzzle/render-model.js');
 const { calculateLayoutGeometry: buildLayoutGeometry } = require('../../utils/puzzle/layout.js');
+const { markSharedToday, guardDownload } = require('../../utils/share-gate');
 
 Page({
   data: {
@@ -66,7 +67,8 @@ Page({
         borderRadius: 0,
         outerGap: 0,
         innerGap: 0,
-        previewBackground: 'transparent'
+        previewBackground: DEFAULT_BACKGROUND.css,
+        exportBackground: DEFAULT_BACKGROUND.stops
       },
       images: [],
       texts: []
@@ -1544,7 +1546,7 @@ Page({
   },
 
   // 保存图片
-  onSave() {
+  async onSave() {
     const { images } = this.data;
     
     if (images.length === 0) {
@@ -1554,6 +1556,9 @@ Page({
       });
       return;
     }
+
+    const allowed = await guardDownload();
+    if (!allowed) return;
 
     this.saveWithContentCheck();
   },
@@ -1630,13 +1635,18 @@ Page({
       const renderedImages = renderModel && renderModel.images ? renderModel.images : [];
       const exportBackground = renderModel && renderModel.canvas ? renderModel.canvas.exportBackground : 'transparent';
       
-      // 填充背景 - 只有当有边框时，才填充背景色，否则透明
-    if (borderWidth > 0) {
-      ctx.fillStyle = exportBackground;
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-    } else {
-      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    }
+      // 填充背景：有边框时用边框纯色，无边框时用默认渐变（与预览所见即所得）
+      if (Array.isArray(exportBackground) && exportBackground.length) {
+        const gradient = ctx.createLinearGradient(0, 0, canvasWidth, canvasHeight);
+        exportBackground.forEach(stop => gradient.addColorStop(stop.offset, stop.color));
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      } else if (exportBackground && exportBackground !== 'transparent') {
+        ctx.fillStyle = exportBackground;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      } else {
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+      }
       
       // 遍历所有计算好的图片容器信息进行绘制
       renderedImages.forEach((transform, index) => {
@@ -1781,5 +1791,24 @@ Page({
         resolve();
       });
     });
+  },
+
+  onShareAppMessage() {
+    markSharedToday();
+    return {
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      desc: '精选文案一键复制，九宫格切图、拼图配图轻松完成。',
+      path: '/pages/index/index',
+      imageUrl: '/images/icon/分享.svg'
+    };
+  },
+
+  onShareTimeline() {
+    markSharedToday();
+    return {
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      query: 'from=timeline',
+      imageUrl: '/images/icon/分享.svg'
+    };
   }
 });

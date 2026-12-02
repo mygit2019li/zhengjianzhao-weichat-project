@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>朋友圈九宫格 · 立体质感配色方案</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #14161b; color: #e8eaf0;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; padding: 32px 20px 60px;
+}
+.demo-head { text-align: center; margin-bottom: 22px; }
+.demo-head h1 { font-size: 20px; font-weight: 600; letter-spacing: .5px; }
+.demo-head p { font-size: 13px; color: #7d8492; margin-top: 8px; }
+.switcher { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 22px; }
+.switcher button {
+  font-family: inherit; cursor: pointer; border: 1px solid #303541;
+  background: #1c1f26; color: #a8aeba; padding: 10px 18px;
+  border-radius: 10px; font-size: 13px; font-weight: 500; transition: .2s;
+}
+.switcher button:hover { border-color: #4a5261; color: #e8eaf0; }
+.switcher button.active { background: #e8eaf0; color: #14161b; border-color: #e8eaf0; font-weight: 600; }
+.scheme-note { font-size: 13px; color: #9aa1ae; margin-bottom: 18px; text-align: center; max-width: 440px; line-height: 1.6; min-height: 40px; }
+.scheme-note b { color: #e8eaf0; font-weight: 600; }
+
+/* ============ 手机 ============ */
+.phone {
+  width: 390px; border-radius: 38px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 10px #23262e, 0 0 0 11px #343945;
+  background: var(--bg); transition: background .35s;
+}
+
+/* ====== E 奶油陶土（默认）====== */
+.phone {
+  --bg: #f1ebe2;
+  --surface: #fffdf9;
+  --surface-grad: linear-gradient(160deg,#fffdfa 0%,#f7f0e6 100%);
+  --ink: #3b3129; --ink-2: #7a6b5d; --ink-3: #ac9c8c;
+  --brand: #c4674a; --brand-2: #a85038; --brand-ink: #fff;
+  --accent: #d9a441;
+  --line: rgba(140,110,80,.14);
+  --hi: rgba(255,255,255,.95);
+  --shadow: 0 2px 5px rgba(90,60,30,.05), 0 14px 28px -10px rgba(90,60,30,.20);
+  --radius: 18px;
+  --nick: #576b95;
+  --tag-bg: #f4ece2;
+  --glow: radial-gradient(circle at 15% 0%, rgba(217,164,65,.14), transparent 55%);
+}
+/* ====== F 深空玻璃 ====== */
+.phone[data-theme="F"] {
+  --bg: #0c1122;
+  --surface: rgba(255,255,255,.06);
+  --surface-grad: linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+  --ink: #eef2ff; --ink-2: #a8b3d0; --ink-3: #6e7a9e;
+  --brand: #7c6bf5; --brand-2: #4f8df7; --brand-ink: #fff;
+  --accent: #38d9c5;
+  --line: rgba(255,255,255,.13);
+  --hi: rgba(255,255,255,.30);
+  --shadow: 0 8px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.10);
+  --radius: 20px;
+  --nick: #8fa8e8;
+  --tag-bg: rgba(255,255,255,.07);
+  --glow: radial-gradient(circle at 80% 5%, rgba(124,107,245,.28), transparent 55%);
+}
+/* ====== G 墨绿铜饰 ====== */
+.phone[data-theme="G"] {
+  --bg: #14261f;
+  --surface: #1d3329;
+  --surface-grad: linear-gradient(160deg,#223b2f 0%,#182b23 100%);
+  --ink: #f2efe4; --ink-2: #aab8a7; --ink-3: #718373;
+  --brand: #c9a227; --brand-2: #e0be55; --brand-ink: #1a2a20;
+  --accent: #e8dcc0;
+  --line: rgba(232,220,192,.13);
+  --hi: rgba(255,255,255,.10);
+  --shadow: 0 3px 6px rgba(0,0,0,.2), 0 16px 34px -12px rgba(0,0,0,.5);
+  --radius: 14px;
+  --nick: #9fc4c8;
+  --tag-bg: #233c30;
+  --glow: radial-gradient(circle at 10% 0%, rgba(201,162,39,.14), transparent 55%);
+}
+/* ====== H 珊瑚奶霜 ====== */
+.phone[data-theme="H"] {
+  --bg: #fbf5f2;
+  --surface: #ffffff;
+  --surface-grad: linear-gradient(160deg,#ffffff 0%,#fff3ee 100%);
+  --ink: #3a2b2b; --ink-2: #8a7472; --ink-3: #bca8a6;
+  --brand: #e8846b; --brand-2: #d96a50; --brand-ink: #fff;
+  --accent: #f2c0aa;
+  --line: rgba(200,120,100,.15);
+  --hi: rgba(255,255,255,1);
+  --shadow: 0 2px 6px rgba(160,80,60,.06), 0 16px 30px -12px rgba(160,80,60,.24);
+  --radius: 20px;
+  --nick: #576b95;
+  --tag-bg: #fbeae4;
+  --glow: radial-gradient(circle at 85% 0%, rgba(232,132,107,.16), transparent 55%);
+}
+
+/* 背景光晕层 */
+.screen {
+  position: relative; background: var(--bg);
+}
+.screen::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 420px;
+  background: var(--glow); pointer-events: none;
+}
+
+/* 状态栏 / 标题栏 */
+.statusbar {
+  height: 30px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; font-size: 11px; font-weight: 600; color: var(--ink);
+  position: relative; z-index: 1;
+}
+.statusbar .icons { letter-spacing: 2px; }
+.titlebar {
+  height: 44px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .5px;
+  border-bottom: 1px solid var(--line); position: relative; z-index: 1;
+  box-shadow: inset 0 -1px 0 var(--hi);
+}
+
+/* Banner — 立体浮起 */
+.banner { height: 148px; margin: 12px 12px 0; border-radius: var(--radius); overflow: hidden; position: relative; z-index: 1; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.38)); }
+.banner-tag { position: absolute; left: 16px; bottom: 14px; z-index: 2; color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .5px; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+
+.body { padding: 12px 12px 20px; position: relative; z-index: 1; }
+
+/* 立体卡片基类 */
+.card {
+  background: var(--surface-grad);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--hi);
+}
+
+/* 两张主功能卡横向并排（同步最新首页：大卡已删） */
+.primary { display: flex; gap: 10px; margin-top: 4px; }
+.fcard { flex: 1; min-height: 132px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.fcard .kicker { font-size: 9px; color: var(--brand); font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+.fcard .t { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.25; margin-top: 5px; }
+.fcard .s { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+.fcard .thumb {
+  position: absolute; right: 12px; bottom: 12px; width: 62px; height: 62px;
+  border-radius: 10px; object-fit: cover; box-shadow: 0 6px 14px rgba(0,0,0,.18);
+  border: 1px solid var(--hi);
+}
+
+/* 次卡 */
+.secondary { display: flex; gap: 10px; margin-top: 10px; }
+.sec-card { flex: 1; min-height: 70px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+.sec-icon {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(150deg, var(--brand), var(--brand-2));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,.18), inset 0 1px 0 var(--hi);
+}
+.sec-icon svg { width: 18px; height: 18px; stroke: var(--brand-ink); fill: none; stroke-width: 1.8; }
+.sec-card .t { font-size: 12px; font-weight: 700; color: var(--ink); }
+.sec-card .s { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+
+/* 防折叠横条 */
+.antifold { margin-top: 10px; min-height: 60px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+.antifold .at { font-size: 13px; font-weight: 700; color: var(--ink); }
+.antifold .as { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+.antifold .arrow { margin-left: auto; color: var(--ink-3); font-size: 20px; }
+
+/* 文案区 */
+.copy-section { margin-top: 16px; border-radius: var(--radius); overflow: hidden; }
+.sec-heading { padding: 15px 15px 12px; border-bottom: 1px solid var(--line); box-shadow: inset 0 -1px 0 var(--hi); }
+.sec-heading .h { font-size: 15px; font-weight: 700; color: var(--ink); }
+.sec-heading .d { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 13px 15px; border-bottom: 1px solid var(--line); }
+.tag {
+  padding: 6px 14px; border-radius: 18px; font-size: 11px; color: var(--ink-2);
+  background: var(--tag-bg); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--hi);
+}
+.tag.on {
+  background: linear-gradient(150deg, var(--brand), var(--brand-2));
+  color: var(--brand-ink); font-weight: 600; border-color: transparent;
+  box-shadow: 0 3px 8px rgba(0,0,0,.16), inset 0 1px 0 var(--hi);
+}
+
+/* 朋友圈卡片 — 浮起的内容块 */
+.moment { display: flex; gap: 10px; padding: 15px; border-top: 1px solid var(--line); }
+.avatar { width: 38px; height: 38px; border-radius: 5px; flex-shrink: 0; background: linear-gradient(135deg,#d9dee8,#b9c2d2); box-shadow: 0 3px 8px rgba(0,0,0,.12); }
+.nick { font-size: 12px; font-weight: 500; color: var(--nick); margin-bottom: 5px; }
+.mtext { font-size: 13px; color: var(--ink); line-height: 1.55; }
+.more { font-size: 13px; color: var(--nick); margin-top: 2px; }
+.nine { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; width: 216px; margin-top: 10px; }
+.nine img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.mfoot { display: flex; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); gap: 8px; }
+.time { font-size: 10px; color: var(--ink-3); margin-right: auto; }
+
+/* 立体按钮：顶部高光 + 底部暗边 + 外投影 */
+.btn {
+  font-family: inherit; cursor: pointer; padding: 7px 15px; border-radius: 8px;
+  font-size: 11px; font-weight: 600; transition: .15s; border: 1px solid var(--line);
+}
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn-ghost {
+  background: var(--surface); color: var(--ink-2);
+  box-shadow: 0 2px 5px rgba(0,0,0,.07), inset 0 1px 0 var(--hi);
+}
+.btn-primary {
+  background: linear-gradient(160deg, var(--brand), var(--brand-2));
+  color: var(--brand-ink); border-color: transparent;
+  box-shadow: 0 3px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.30);
+}
+
+.tabbar {
+  height: 52px; display: flex; align-items: center; justify-content: space-around;
+  font-size: 10px; color: var(--ink-3); border-top: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--hi);
+}
+.tabbar .on { color: var(--brand); font-weight: 700; }
+.tabbar .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tabbar .dot { width: 18px; height: 18px; border-radius: 5px; border: 1.8px solid currentColor; }
+.hint { font-size: 11px; color: #6f7787; margin-top: 22px; text-align: center; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="demo-head">
+  <h1>朋友圈九宫格 · 立体质感配色方案</h1>
+  <p>全新一批配色 + 立体层次。结构同步最新首页（大卡已删）。切换查看。</p>
+</div>
+
+<div class="switcher">
+  <button class="active" data-t="E">E · 奶油陶土</button>
+  <button data-t="F">F · 深空玻璃</button>
+  <button data-t="G">G · 墨绿铜饰</button>
+  <button data-t="H">H · 珊瑚奶霜</button>
+</div>
+
+<div class="scheme-note" id="note"></div>
+
+<div class="phone" id="phone" data-theme="E">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ᯤ ▰</span></div>
+    <div class="titlebar">朋友圈九宫格</div>
+
+    <div class="banner">
+      <img src="../images/home/hero.jpg" alt="banner">
+      <div class="banner-tag">发圈素材 · 一次搞定</div>
+    </div>
+
+    <div class="body">
+      <div class="primary">
+        <div class="card fcard">
+          <div><div class="kicker">Cut</div><div class="t">九宫格切图</div><div class="s">一键切九宫格</div></div>
+          <img class="thumb" src="../images/home/card-bg-real.jpg" alt="">
+        </div>
+        <div class="card fcard">
+          <div><div class="kicker">Puzzle</div><div class="t">自由拼图</div><div class="s">多图排版加字</div></div>
+          <img class="thumb" src="../images/home/card-id-real.jpg" alt="">
+        </div>
+      </div>
+
+      <div class="secondary">
+        <div class="card sec-card">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 3z"/></svg></div>
+          <div><div class="t">台词拼图</div><div class="s">电影感文案配图</div></div>
+        </div>
+        <div class="card sec-card">
+          <div class="sec-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></div>
+          <div><div class="t">生日日历</div><div class="s">记录重要纪念日</div></div>
+        </div>
+      </div>
+
+      <div class="card antifold">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+        <div><div class="at">朋友圈防折叠</div><div class="as">长文案不折叠，全文完整展示</div></div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="card copy-section">
+        <div class="sec-heading">
+          <div class="h">朋友圈文案</div>
+          <div class="d">选分类 · 复制文案 · 保存配图</div>
+        </div>
+        <div class="tags">
+          <div class="tag on">精选</div><div class="tag">治愈</div><div class="tag">搞笑</div><div class="tag">旅行</div><div class="tag">加班</div>
+        </div>
+        <div class="moment">
+          <div class="avatar"></div>
+          <div style="flex:1">
+            <div class="nick">精选文案</div>
+            <div class="mtext">生活不是等待暴风雨过去，而是学会在雨中跳舞。把每一个平凡的日子，都过成喜欢的样子。</div>
+            <div class="more">全文</div>
+            <div class="nine">
+              <img src="../images/home/card-main.jpg" alt=""><img src="../images/home/card-bg-real.jpg" alt=""><img src="../images/home/card-id-real.jpg" alt="">
+              <img src="../images/home/card-id-real.jpg" alt=""><img src="../images/home/card-main.jpg" alt=""><img src="../images/home/card-bg-real.jpg" alt="">
+              <img src="../images/home/card-bg-real.jpg" alt=""><img src="../images/home/card-id-real.jpg" alt=""><img src="../images/home/card-main.jpg" alt="">
+            </div>
+            <div class="mfoot">
+              <span class="time">刚刚</span>
+              <button class="btn btn-ghost">复制文案</button>
+              <button class="btn btn-primary">下载图片</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab on"><div class="dot"></div><div>首页</div></div>
+      <div class="tab"><div class="dot"></div><div>我的</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="hint">新一批配色 + 立体质感 demo，仅用于确认风格。<br>项目代码未修改 —— 确认后我再落地。</div>
+
+<script>
+var notes = {
+  E: "<b>E · 奶油陶土</b> — 暖米底 + 陶土橙。暖色系立体感，卡面同色渐变 + 顶部高光，温柔有实体厚度。",
+  F: "<b>F · 深空玻璃</b> — 深蓝紫 + 毛玻璃。立体感最强：半透明卡片 + 背景光晕 + 内高光边；深色内容区需盯对比。",
+  G: "<b>G · 墨绿铜饰</b> — 深墨绿 + 黄铜金。复古高级，强投影做厚度，差异化明显但偏沉稳克制。",
+  H: "<b>H · 珊瑚奶霜</b> — 奶白 + 珊瑚粉。柔和甜美，双层柔和投影 + 按钮内高光，最贴发圈女性用户。"
+};
+var phone = document.getElementById('phone');
+var note = document.getElementById('note');
+var btns = document.querySelectorAll('.switcher button');
+function setTheme(t) {
+  phone.dataset.theme = t;
+  note.innerHTML = notes[t];
+  btns.forEach(function(b){ b.classList.toggle('active', b.dataset.t === t); });
+}
+btns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.t); }); });
+setTheme('E');
+</script>
+</body>
+</html>

@@ -1,6 +1,14 @@
+const Auth = require('../../utils/auth.js');
+const { markSharedToday } = require('../../utils/share-gate');
+const { sendFeedbackPush } = require('../../utils/feedback-push');
+
 Page({
   data: {
-    userInfo: null
+    userInfo: null,
+    feedbackTypes: ['问题', '建议', '其他'],
+    feedbackType: '问题',
+    feedbackContent: '',
+    submitting: false
   },
 
   // 页面加载时检查登录状态
@@ -82,69 +90,66 @@ Page({
     });
   },
 
-  // 跳转到课本封面图
-  navigateToTextbook: function() {
-    wx.navigateTo({
-      url: '/pages/textbook/index'
-    });
+  // ---------- 问题反馈 ----------
+
+  selectFeedbackType: function (e) {
+    const type = e.currentTarget.dataset.type;
+    if (type) this.setData({ feedbackType: type });
   },
 
-  // 跳转到 PDF 转图片
-  navigateToPdf2img: function() {
-    wx.navigateTo({
-      url: '/pages/pdf2img/index'
-    });
+  onFeedbackInput: function (e) {
+    this.setData({ feedbackContent: e.detail.value });
   },
-  
-  // 处理客服消息回调
-  handleContact: function(e) {
-    if (e.detail.errMsg === 'openCustomerServiceContact:ok') {
-      console.log('客服会话已打开');
-    } else {
-      console.error('客服会话打开失败:', e.detail.errMsg);
-      // 移除弹窗提示，只保留日志记录
+
+  submitFeedback: async function () {
+    const content = (this.data.feedbackContent || '').trim();
+    if (!content) {
+      wx.showToast({ title: '写一句再提交吧', icon: 'none' });
+      return;
     }
-  },
-  
-  // 赏好评
-  navigateToLike: function() {
-    wx.showToast({
-      title: '感谢您的支持！',
-      icon: 'success'
-    });
-  },
-  openShareMenu() {
-    wx.showShareMenu({
-      withShareTicket: false,
-      menus: ['shareAppMessage', 'shareTimeline']
-    })
-  },
-  // 分享按钮点击事件 - 扩展现有分享功能
-  navigateToShare: function() {
-    // 显示分享提示
-    wx.showModal({
-      title: '分享应用',
-      content: '邀请好友使用证件照助手，一起制作精美证件照吧！',
-      showCancel: true,
-      confirmText: '立即分享',
-      cancelText: '取消',
-      success: function(res) {
-        if (res.confirm) {
-          // 显示分享菜单，支持分享给朋友和分享到朋友圈
-          wx.showShareMenu({
-            withShareTicket: false,
-            menus: ['shareAppMessage', 'shareTimeline']
+    if (this.data.submitting) return;
+
+    this.setData({ submitting: true });
+    try {
+      // openid 拿不到也不阻断反馈提交，只是推送里少了追溯信息
+      const openid = await Auth.ensureOpenid().catch(() => '');
+
+      const result = await sendFeedbackPush({
+        type: this.data.feedbackType,
+        content: content,
+        openid: openid || ''
+      });
+
+      if (!result || !result.ok) {
+        if (result && result.domainBlocked) {
+          wx.showModal({
+            title: '提交未成功',
+            content: '推送服务域名未加入小程序白名单，请开发者检查「request 合法域名」配置。',
+            showCancel: false
           });
+        } else {
+          wx.showToast({ title: '提交失败，请稍后再试', icon: 'none' });
         }
+        return;
       }
-    });
+
+      this.setData({ feedbackContent: '' });
+      // 服务端受理 ≠ 已送达，措辞用「已提交」而非「提交成功」
+      wx.showToast({ title: '已提交，感谢反馈', icon: 'success' });
+    } catch (err) {
+      console.error('submitFeedback failed', err);
+      wx.showToast({ title: '提交失败，请稍后再试', icon: 'none' });
+    } finally {
+      this.setData({ submitting: false });
+    }
   },
 
   // 分享给朋友
   onShareAppMessage: function() {
+    markSharedToday();
     return {
-      title: '证件照助手 - 一键制作精美证件照',
-      desc: '轻松制作各类证件照，支持多种尺寸和背景色，证件照制作从未如此简单！',
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      desc: '精选朋友圈文案一键复制，九宫格切图、拼图配图轻松完成。',
       path: '/pages/index/index',
       imageUrl: '/images/icon/分享.svg' // 使用现有的分享图标
     };
@@ -152,8 +157,9 @@ Page({
 
   // 分享到朋友圈
   onShareTimeline: function() {
+    markSharedToday();
     return {
-      title: '证件照助手 - 一键制作精美证件照',
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
       query: 'from=timeline',
       imageUrl: '/images/icon/分享.svg' // 使用现有的分享图标
     };

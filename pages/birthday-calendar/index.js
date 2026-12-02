@@ -1,10 +1,23 @@
 const NSFW = require('../../utils/nsfw.js');
+const { markSharedToday, guardDownload } = require('../../utils/share-gate');
 
 function formatDate(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+// 默认选中当天，供 data 初始值与 onLoad 共用
+function getTodayState() {
+  const now = new Date();
+  return {
+    dateValue: formatDate(now),
+    displayDate: `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`,
+    selectedYear: now.getFullYear(),
+    selectedMonth: now.getMonth() + 1,
+    selectedDay: now.getDate()
+  };
 }
 
 function clamp(value, min, max) {
@@ -207,22 +220,33 @@ const PRESET_BACKGROUNDS = [
   'https://api.zjzxcx.top/uploads/file/a6732ecfa10548bb3be6545a0462342f_20260308132634.webp'
 ];
 
+const TODAY_STATE = getTodayState();
+
 Page({
   data: {
-    dateValue: '',
-    displayDate: '',
-    selectedYear: 0,
-    selectedMonth: 0,
-    selectedDay: 0,
+    ...TODAY_STATE,
     posterRatio: '1:1',
     weekHeaders: ['日', '一', '二', '三', '四', '五', '六'],
-    calendarCells: [],
-    monthLabel: '',
+    calendarCells: getCalendarCells(TODAY_STATE.selectedYear, TODAY_STATE.selectedMonth, TODAY_STATE.selectedDay),
+    monthLabel: `${TODAY_STATE.selectedMonth}月`,
     fontColor: '#ffffff',
     fontAlpha: 100,
     fontScale: 100,
     fontRgba: 'rgba(255, 255, 255, 1)',
-    fontColors: ['#ffffff', '#1d2333', '#808080', '#ffeb3b', '#29b6f6', '#ff6b6b', '#a7ff83'],
+    // 基础色排前面（黑 白），后面是适合生日海报的高饱和亮色
+    fontColors: [
+      { name: '黑', value: '#1c2b27' },
+      { name: '白', value: '#ffffff' },
+      { name: '正红', value: '#ff4d4f' },
+      { name: '橙', value: '#ff8c42' },
+      { name: '明黄', value: '#ffd43b' },
+      { name: '草绿', value: '#52c41a' },
+      { name: '青', value: '#36cfc9' },
+      { name: '蓝', value: '#4096ff' },
+      { name: '紫', value: '#9254de' },
+      { name: '粉', value: '#ff85c0' },
+      { name: '玫紫', value: '#e64980' }
+    ],
     previewW: 0,
     previewH: 0,
     presetBackgrounds: PRESET_BACKGROUNDS,
@@ -244,14 +268,8 @@ Page({
   },
 
   onLoad() {
-    const now = new Date();
-    const dateValue = formatDate(now);
     this.setData({
-      dateValue,
-      displayDate: `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`,
-      selectedYear: now.getFullYear(),
-      selectedMonth: now.getMonth() + 1,
-      selectedDay: now.getDate(),
+      ...getTodayState(),
       bgImage: PRESET_BACKGROUNDS[0]
     }, () => {
       this.refreshCalendar();
@@ -843,6 +861,8 @@ Page({
   },
 
   async savePoster() {
+    const allowed = await guardDownload();
+    if (!allowed) return;
     try {
       wx.showLoading({ title: '正在保存...' });
       const bgDrawSource = await this.prepareBgForSave();
@@ -917,10 +937,7 @@ Page({
       const drawSrc = bgDrawSource || bgCanvasImage || bgImage;
       ctx.drawImage(drawSrc, bgX * sx, bgY * sy, bgDisplayW * sx, bgDisplayH * sy);
     } else {
-      const gradient = ctx.createLinearGradient(0, 0, canvasW, canvasH);
-      gradient.addColorStop(0, '#ffc6a9');
-      gradient.addColorStop(1, '#ffa4d0');
-      ctx.fillStyle = gradient;
+      ctx.fillStyle = '#2a8474';
       ctx.fillRect(0, 0, canvasW, canvasH);
     }
 
@@ -1047,5 +1064,24 @@ Page({
       ctx.drawImage(item.src, -drawW / 2, -drawH / 2, drawW, drawH);
       ctx.restore();
     });
+  },
+
+  onShareAppMessage() {
+    markSharedToday();
+    return {
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      desc: '精选文案一键复制，九宫格切图、拼图配图轻松完成。',
+      path: '/pages/index/index',
+      imageUrl: '/images/icon/分享.svg'
+    };
+  },
+
+  onShareTimeline() {
+    markSharedToday();
+    return {
+      title: '朋友圈九宫格 - 发圈素材一次搞定',
+      query: 'from=timeline',
+      imageUrl: '/images/icon/分享.svg'
+    };
   }
 });

@@ -2,12 +2,17 @@
   <!-- 引导页 -->
   <view class="guide-page" wx:if="{{!hasStarted}}">
     <view class="guide-header">
+      <text class="guide-kicker">SUBTITLE / 台词拼图</text>
       <text class="guide-title">电影感拼图</text>
-      <text class="guide-subtitle">从经典台词中汲取力量</text>
+      <text class="guide-subtitle">把一句台词，排成一张长图</text>
     </view>
-    
+
     <view class="guide-content">
-      <image src="/images/home/hero.jpg" mode="aspectFill" class="guide-hero-img"></image>
+      <view class="guide-visual">
+        <image src="/images/home/hero.jpg" mode="aspectFill" class="guide-hero-img"></image>
+        <view class="guide-visual-label">FRAME / 01</view>
+      </view>
+
       <view class="hero-text-overlay">
         <view class="hero-text-item">
           <text class="cn">我喜欢一个词叫“不破不立”</text>
@@ -34,9 +39,9 @@
         </view>
       </view>
     </view>
-    
+
     <view class="guide-footer">
-      <view class="start-btn" bindtap="startExperience">立即体验</view>
+      <view class="start-btn" bindtap="startExperience">开始制作</view>
     </view>
   </view>
 
@@ -130,7 +135,7 @@
           <view class="text-input-row">
             <input class="subtitle-input" placeholder="请输入台词" value="{{editingImage.text}}" bindinput="onEditTextInput" />
             <view class="random-btn" bindtap="randomEditSubtitle">
-              <text>🎲</text>
+              <text>换</text>
             </view>
           </view>
           

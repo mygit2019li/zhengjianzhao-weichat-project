@@ -1,266 +1,149 @@
-/* 登录页面样式 */
-.login-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+/* 登录：纸本表单，无装饰图形与渐变 */
+.login-page {
   min-height: 100vh;
-  background-color: #fff;
-  padding: 60rpx 40rpx;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-/* 背景装饰 */
-.background-decoration {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* 装饰圆圈 */
-.circle {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.15;
-  background-color: #06B6D4;
-}
-
-.circle-1 {
-  width: 300rpx;
-  height: 300rpx;
-  top: -100rpx;
-  left: -100rpx;
-}
-
-.circle-2 {
-  width: 400rpx;
-  height: 400rpx;
-  top: -150rpx;
-  right: -150rpx;
-}
-
-.circle-3 {
-  width: 250rpx;
-  height: 250rpx;
-  bottom: -100rpx;
-  left: 50rpx;
-}
-
-.circle-4 {
-  width: 350rpx;
-  height: 350rpx;
-  bottom: -150rpx;
-  right: 50rpx;
-  background-color: #0a7ab8;
-  opacity: 0.1;
-}
-
-/* 主要内容 */
-.main-content {
-  position: relative;
-  z-index: 1;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 500rpx;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 100rpx 40rpx calc(80rpx + env(safe-area-inset-bottom));
+  background: var(--bg);
+  box-sizing: border-box;
 }
 
-/* 标题 */
-.title {
+.login-sheet {
+  width: 100%;
+  max-width: 620rpx;
+  padding: 44rpx 40rpx 48rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius);
+  box-sizing: border-box;
+}
+
+.page-kicker {
+  font-size: 18rpx;
+  letter-spacing: 4rpx;
+  color: var(--ink-3);
+}
+
+.login-title {
+  margin-top: 20rpx;
+  font-family: var(--serif);
   font-size: 48rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 20rpx;
-  text-align: center;
-}
-
-/* 副标题 */
-.subtitle {
-  font-size: 28rpx;
-  color: #666;
-  margin-bottom: 120rpx;
-  text-align: center;
-}
-
-/* 一键登录按钮（未登录态） */
-.quick-login-btn {
-  width: 100%;
-  height: 100rpx;
-  background-color: #06B6D4;
-  color: #fff;
-  font-size: 34rpx;
   font-weight: 600;
-  border-radius: 50rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 8rpx 24rpx rgba(6, 182, 212, 0.25);
-  margin-bottom: 24rpx;
+  color: var(--ink);
+  letter-spacing: 3rpx;
+  line-height: 1.2;
 }
 
-.quick-login-btn:active {
-  transform: translateY(2rpx);
-  box-shadow: 0 4rpx 12rpx rgba(6, 182, 212, 0.3);
-}
-
-/* 一键登录提示文案 */
-.login-hint {
+.login-subtitle {
+  margin-top: 12rpx;
   font-size: 24rpx;
-  color: #999;
-  text-align: center;
+  line-height: 1.6;
+  color: var(--ink-2);
 }
 
-/* 登录按钮 */
-.login-btn {
-  width: 100%;
-  height: 100rpx;
-  background-color: #06B6D4;
-  color: #fff;
-  font-size: 34rpx;
-  font-weight: 600;
-  border-radius: 50rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
+.sheet-rule {
+  height: 1rpx;
+  margin: 40rpx 0 36rpx;
+  background: var(--line-strong);
+}
+
+.section-label {
+  font-size: 21rpx;
+  letter-spacing: 2rpx;
+  color: var(--ink-3);
+  margin-bottom: 18rpx;
+}
+
+.login-note {
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: var(--ink-2);
   margin-bottom: 40rpx;
-  box-shadow: 0 8rpx 24rpx rgba(6, 182, 212, 0.2);
 }
 
-.login-btn:active {
-  transform: translateY(2rpx);
-  box-shadow: 0 4rpx 12rpx rgba(6, 182, 212, 0.3);
-}
-
-/* 取消按钮 */
-.cancel-btn {
-  font-size: 28rpx;
-  color: #999;
-  padding: 15rpx 40rpx;
-  border-radius: 25rpx;
-  transition: all 0.3s ease;
-  background-color: rgba(255, 255, 255, 0.8);
-}
-
-.cancel-btn:active {
-  color: #666;
-  background-color: rgba(255, 255, 255, 0.6);
-}
-
-/* 已登录状态 */
-.logged-in {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.primary-action {
   width: 100%;
-  max-width: 400rpx;
-}
-
-/* 用户信息 */
-.user-info {
+  height: 92rpx;
   display: flex;
   align-items: center;
-  margin-bottom: 50rpx;
-  background-color: #fff;
-  padding: 30rpx;
-  border-radius: 20rpx;
-  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.05);
-  width: 100%;
-  box-sizing: border-box;
-  border: 1rpx solid #f0f0f0;
-}
-
-/* 头像 */
-.avatar {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 50%;
-  margin-right: 20rpx;
-}
-
-/* 用户详情 */
-.user-detail {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
   justify-content: center;
-}
-
-/* 昵称 */
-.nickname {
+  margin-top: 28rpx;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 1rpx solid var(--brand);
+  border-radius: var(--radius);
   font-size: 30rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 8rpx;
-}
-
-/* 登录提示 */
-.tip {
-  font-size: 22rpx;
-  color: #06B6D4;
-}
-
-/* 返回按钮 */
-.back-btn {
-  width: 100%;
-  height: 88rpx;
-  background-color: #252629;
-  color: #fff;
-  font-size: 32rpx;
   font-weight: 500;
-  border-radius: 44rpx;
+  letter-spacing: 2rpx;
+}
+
+.primary-action:active {
+  opacity: 0.86;
+}
+
+.secondary-action {
+  width: 100%;
+  margin-top: 24rpx;
+  text-align: center;
+  font-size: 25rpx;
+  color: var(--ink-3);
+  padding: 16rpx 0;
+}
+
+.secondary-action:active {
+  color: var(--brand);
+}
+
+/* 已登录资料 */
+.user-card {
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-  margin-bottom: 24rpx;
+  gap: 24rpx;
+  padding: 24rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
 }
 
-.back-btn:active {
-  transform: translateY(1rpx);
-  background-color: #1a1b1e;
+.user-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  border: 1rpx solid var(--line);
+  flex-shrink: 0;
 }
 
-/* 修改资料按钮 */
-.edit-btn {
-  width: 100%;
-  height: 88rpx;
-  background-color: #06B6D4;
-  color: #fff;
-  font-size: 32rpx;
-  font-weight: 500;
-  border-radius: 44rpx;
+.user-meta {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 4rpx 12rpx rgba(6, 182, 212, 0.2);
+  flex-direction: column;
+  gap: 10rpx;
+  min-width: 0;
 }
 
-.edit-btn:active {
-  transform: translateY(1rpx);
-  background-color: #0596b0;
+.user-name {
+  font-family: var(--serif);
+  font-size: 30rpx;
+  color: var(--ink);
+  word-break: break-all;
 }
 
-/* 头像选择按钮（open-type=chooseAvatar） */
+.user-state {
+  font-size: 20rpx;
+  color: var(--brand);
+}
+
+/* 编辑态 */
 .avatar-picker {
   position: relative;
-  width: 200rpx;
-  height: 200rpx;
+  width: 168rpx;
+  height: 168rpx;
   padding: 0;
   margin: 0 0 12rpx;
-  border-radius: 50%;
-  background-color: #f5f7fa;
-  border: 2rpx dashed #c0c4cc;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  border: 1rpx dashed var(--line-strong);
   overflow: hidden;
   box-sizing: border-box;
   line-height: normal;
@@ -270,7 +153,6 @@
   border: none;
 }
 
-/* 内层负责居中，让 button 自身保持默认 display */
 .avatar-picker-inner {
   position: absolute;
   left: 0;
@@ -282,23 +164,18 @@
   justify-content: center;
 }
 
-/* 备用入口：从相册选择头像 */
 .avatar-fallback {
-  font-size: 24rpx;
-  color: #06B6D4;
-  padding: 8rpx 24rpx;
-  margin-bottom: 32rpx;
-  border-radius: 24rpx;
-}
-
-.avatar-fallback:active {
-  opacity: 0.7;
+  display: inline-block;
+  font-size: 23rpx;
+  color: var(--brand);
+  margin: 0 0 36rpx;
+  padding-bottom: 4rpx;
+  border-bottom: 1rpx solid var(--brand);
 }
 
 .avatar-preview {
-  width: 200rpx;
-  height: 200rpx;
-  border-radius: 50%;
+  width: 168rpx;
+  height: 168rpx;
 }
 
 .avatar-placeholder {
@@ -306,34 +183,77 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 10rpx;
 }
 
 .avatar-plus {
-  font-size: 64rpx;
-  color: #c0c4cc;
+  font-size: 52rpx;
   line-height: 1;
+  color: var(--ink-3);
 }
 
 .avatar-tip {
-  margin-top: 12rpx;
-  font-size: 24rpx;
-  color: #909399;
+  font-size: 21rpx;
+  color: var(--ink-3);
 }
 
-/* 昵称输入框 */
 .nickname-input {
   width: 100%;
-  height: 96rpx;
-  background-color: #f5f7fa;
-  border-radius: 20rpx;
-  padding: 0 30rpx;
-  box-sizing: border-box;
+  height: 88rpx;
+  padding: 0 0 8rpx;
+  background: transparent;
+  border-bottom: 1rpx solid var(--line-strong);
+  border-radius: 0;
   font-size: 30rpx;
-  color: #333;
-  margin-bottom: 50rpx;
-  text-align: center;
+  color: var(--ink);
+  box-sizing: border-box;
 }
 
 .nickname-placeholder {
-  color: #b0b3b8;
+  color: var(--ink-3);
+}
+
+/* 字段下方的辅助说明 */
+.field-tip {
+  font-size: 21rpx;
+  line-height: 1.6;
+  color: var(--ink-3);
+  margin-top: 14rpx;
+}
+
+/* 主按钮（button 元素）：需重置微信默认边框与行高 */
+.primary-action-btn {
+  width: 100%;
+  height: 92rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28rpx;
+  padding: 0;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 1rpx solid var(--brand);
+  border-radius: var(--radius);
+  font-size: 30rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+  line-height: 1;
+}
+
+.primary-action-btn::after {
+  border: none;
+}
+
+.primary-action-btn:active {
+  opacity: 0.86;
+}
+
+/* 降级入口：使用 getUserProfile 授权弹窗 */
+.profile-fallback {
+  display: inline-block;
+  font-size: 23rpx;
+  color: var(--brand);
+  margin-top: 24rpx;
+  padding-bottom: 4rpx;
+  border-bottom: 1rpx solid var(--brand);
 }

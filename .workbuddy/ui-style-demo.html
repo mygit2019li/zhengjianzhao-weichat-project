@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>朋友圈九宫格 · UI 配色方案对比</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #14161b;
+  color: #e8eaf0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 20px 60px;
+}
+
+/* ---------- 方案切换器 ---------- */
+.demo-head { text-align: center; margin-bottom: 22px; }
+.demo-head h1 { font-size: 20px; font-weight: 600; letter-spacing: .5px; }
+.demo-head p { font-size: 13px; color: #7d8492; margin-top: 8px; }
+.switcher { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 26px; }
+.switcher button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid #303541;
+  background: #1c1f26;
+  color: #a8aeba;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: .2s;
+}
+.switcher button:hover { border-color: #4a5261; color: #e8eaf0; }
+.switcher button.active { background: #e8eaf0; color: #14161b; border-color: #e8eaf0; font-weight: 600; }
+.scheme-note {
+  font-size: 13px; color: #9aa1ae; margin-bottom: 18px; text-align: center;
+  max-width: 420px; line-height: 1.6; min-height: 40px;
+}
+.scheme-note b { color: #e8eaf0; font-weight: 600; }
+
+/* ---------- 手机外框 ---------- */
+.phone {
+  width: 390px;
+  background: var(--bg);
+  border-radius: 38px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 10px #23262e, 0 0 0 11px #343945;
+  transition: background .3s;
+}
+/* 用 rpx→px 近似：1rpx ≈ 0.5px @390 */
+
+/* ---------- 默认变量 = 方案 A 曜石鎏金 ---------- */
+.phone {
+  --bg: #0f1012;
+  --surface: #191b1e;
+  --surface-2: #23262a;
+  --ink: #f3f1ea;
+  --ink-2: #a9a69e;
+  --ink-3: #6f6d67;
+  --brand: #c9a961;
+  --brand-soft: rgba(201,169,97,.13);
+  --brand-ink: #1a1610;
+  --accent: #c9a961;
+  --line: rgba(255,255,255,.08);
+  --tag-bg: #23262a;
+  --radius: 16px;
+  --shadow: 0 6px 20px rgba(0,0,0,.35);
+  --gold-line: 1px solid rgba(201,169,97,.35);
+}
+
+/* ---------- 方案 B 深海靛蓝 ---------- */
+.phone[data-theme="B"] {
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --ink: #1a2338;
+  --ink-2: #5a6478;
+  --ink-3: #99a2b2;
+  --brand: #23406e;
+  --brand-soft: #e6ebf4;
+  --brand-ink: #ffffff;
+  --accent: #b08d4f;
+  --line: #e4e8f0;
+  --tag-bg: #eef1f6;
+  --radius: 12px;
+  --shadow: 0 4px 18px rgba(28,45,80,.06);
+  --gold-line: 1px solid rgba(176,141,79,.35);
+}
+
+/* ---------- 方案 C 雾灰鼠尾草 ---------- */
+.phone[data-theme="C"] {
+  --bg: #f4f4ef;
+  --surface: #ffffff;
+  --surface-2: #eceee6;
+  --ink: #2c3128;
+  --ink-2: #6c7264;
+  --ink-3: #a0a596;
+  --brand: #66755a;
+  --brand-soft: #e9ede3;
+  --brand-ink: #ffffff;
+  --accent: #8a7757;
+  --line: #e4e7dd;
+  --tag-bg: #eceee6;
+  --radius: 18px;
+  --shadow: 0 4px 18px rgba(70,80,55,.06);
+  --gold-line: 1px solid rgba(138,119,87,.3);
+}
+
+/* ---------- 方案 D 极简黑白 ---------- */
+.phone[data-theme="D"] {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --ink: #101010;
+  --ink-2: #5e5e5e;
+  --ink-3: #a8a8a8;
+  --brand: #111111;
+  --brand-soft: #efefef;
+  --brand-ink: #ffffff;
+  --accent: #111111;
+  --line: #eaeaea;
+  --tag-bg: #f2f2f2;
+  --radius: 6px;
+  --shadow: 0 2px 12px rgba(0,0,0,.04);
+  --gold-line: 1px solid #d8d8d8;
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar {
+  height: 30px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; font-size: 11px; font-weight: 600; color: var(--ink);
+  background: var(--surface);
+}
+.statusbar .icons { letter-spacing: 2px; }
+
+/* ---------- 标题栏 ---------- */
+.titlebar {
+  height: 44px; display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .5px;
+}
+
+/* ---------- Banner ---------- */
+.banner {
+  height: 150px; position: relative; overflow: hidden; background: #2b3a4a;
+}
+.banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.banner::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.32));
+}
+.banner-tag {
+  position: absolute; left: 18px; bottom: 16px; z-index: 2; color: #fff;
+  font-size: 15px; font-weight: 600; letter-spacing: .5px;
+}
+
+/* ---------- 内容区 ---------- */
+.body { padding: 12px 11px 20px; }
+
+/* 主卡片区 */
+.primary { display: flex; gap: 8px; margin-top: 10px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.card-main { flex: 1; min-height: 178px; padding: 16px; }
+.card-main.hl { background: var(--brand-soft); border: var(--gold-line); }
+.card-kicker {
+  font-size: 10px; color: var(--brand); font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px;
+}
+.card-title { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.card-sub { font-size: 11px; color: var(--ink-3); margin-top: 5px; }
+.mini-grid {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  height: 84px; display: flex; gap: 5px;
+}
+.mini-grid img {
+  flex: 1; height: 100%; object-fit: cover; border-radius: 7px;
+}
+.mini-grid img:nth-child(1) { transform: rotate(-3deg); }
+.mini-grid img:nth-child(2) { transform: rotate(2deg); margin-top: -4px; }
+.mini-grid img:nth-child(3) { transform: rotate(-2deg); }
+
+.side-col { width: 43%; display: flex; flex-direction: column; gap: 8px; }
+.side-card { flex: 1; min-height: 85px; padding: 12px; display: flex; align-items: center; justify-content: space-between; }
+.side-card .t { font-size: 13px; font-weight: 700; color: var(--ink); }
+.side-card .s { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+.side-card img { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; }
+
+/* 次卡片区 */
+.secondary { display: flex; gap: 8px; margin-top: 8px; }
+.sec-card { flex: 1; min-height: 74px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+.sec-card .t { font-size: 12px; font-weight: 600; color: var(--ink); }
+.sec-card .s { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+.sec-icon {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  background: var(--brand-soft); border: var(--gold-line);
+  display: flex; align-items: center; justify-content: center;
+}
+.sec-icon svg { width: 18px; height: 18px; stroke: var(--brand); fill: none; stroke-width: 1.8; }
+
+/* 防折叠横条 */
+.antifold {
+  margin-top: 8px; min-height: 60px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.antifold .sec-icon { width: 38px; height: 38px; }
+.antifold .at { font-size: 13px; font-weight: 600; color: var(--ink); }
+.antifold .as { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+.antifold .arrow { margin-left: auto; color: var(--ink-3); font-size: 20px; }
+
+/* ---------- 文案区 ---------- */
+.copy-section {
+  margin-top: 16px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.sec-heading { padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+.sec-heading .h { font-size: 15px; font-weight: 700; color: var(--ink); }
+.sec-heading .d { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.tag {
+  padding: 6px 14px; border-radius: 20px; font-size: 11px;
+  color: var(--ink-2); background: var(--tag-bg); border: 1px solid transparent;
+}
+.tag.on {
+  background: var(--brand); color: var(--brand-ink); font-weight: 600;
+}
+
+/* 朋友圈卡片 */
+.moment { display: flex; gap: 10px; padding: 16px; }
+.avatar {
+  width: 38px; height: 38px; border-radius: 5px; flex-shrink: 0;
+  background: linear-gradient(135deg,#d9dee8,#b9c2d2);
+}
+.nick { font-size: 12px; font-weight: 500; color: #576b95; margin-bottom: 5px; }
+.phone[data-theme="A"] .nick, .phone[data-theme="C"] .nick, .phone[data-theme="D"] .nick { color: var(--brand); }
+.mtext { font-size: 13px; color: var(--ink); line-height: 1.55; }
+.more { font-size: 13px; color: #576b95; margin-top: 2px; }
+.phone[data-theme="A"] .more, .phone[data-theme="C"] .more, .phone[data-theme="D"] .more { color: var(--brand); }
+.nine {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 3px;
+  width: 216px; margin-top: 10px;
+}
+.nine img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.mfoot { display: flex; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); gap: 8px; }
+.time { font-size: 10px; color: var(--ink-3); margin-right: auto; }
+.btn {
+  font-family: inherit; cursor: pointer;
+  padding: 7px 16px; border-radius: 8px; font-size: 11px; font-weight: 600;
+  border: 1px solid var(--line); transition: .15s;
+}
+.btn-ghost { background: var(--surface-2); color: var(--ink-2); }
+.btn-primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.phone[data-theme="A"] .btn-primary { box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+.btn:hover { transform: translateY(-1px); }
+
+/* tabbar */
+.tabbar {
+  height: 52px; background: var(--surface); border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-around;
+  font-size: 10px; color: var(--ink-3);
+}
+.tabbar .on { color: var(--brand); font-weight: 600; }
+.tabbar .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tabbar .dot { width: 18px; height: 18px; border-radius: 5px; border: 1.8px solid currentColor; }
+
+.hint { font-size: 11px; color: #6f7787; margin-top: 22px; text-align: center; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="demo-head">
+  <h1>朋友圈九宫格 · 配色方案对比</h1>
+  <p>同一套首页结构，切换查看。4 套方向，按钮与配色同步变化。</p>
+</div>
+
+<div class="switcher">
+  <button class="active" data-t="A">A · 曜石鎏金</button>
+  <button data-t="B">B · 深海靛蓝</button>
+  <button data-t="C">C · 雾灰鼠尾草</button>
+  <button data-t="D">D · 极简黑白</button>
+</div>
+
+<div class="scheme-note" id="note"></div>
+
+<div class="phone" id="phone" data-theme="A">
+  <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ᯤ ▰</span></div>
+  <div class="titlebar">朋友圈九宫格</div>
+
+  <div class="banner">
+    <img src="../images/home/hero.jpg" alt="banner">
+    <div class="banner-tag">发圈素材 · 一次搞定</div>
+  </div>
+
+  <div class="body">
+    <div class="primary">
+      <div class="card card-main hl">
+        <div class="card-kicker">Featured</div>
+        <div class="card-title">朋友圈文案</div>
+        <div class="card-sub">精选文案一键复制</div>
+        <div class="mini-grid">
+          <img src="../images/home/card-main.jpg" alt="">
+          <img src="../images/home/card-main.jpg" alt="">
+          <img src="../images/home/card-main.jpg" alt="">
+        </div>
+      </div>
+      <div class="side-col">
+        <div class="card side-card">
+          <div><div class="t">九宫格切图</div><div class="s">一键切九宫格</div></div>
+          <img src="../images/home/card-bg-real.jpg" alt="">
+        </div>
+        <div class="card side-card">
+          <div><div class="t">自由拼图</div><div class="s">多图排版加字</div></div>
+          <img src="../images/home/card-id-real.jpg" alt="">
+        </div>
+      </div>
+    </div>
+
+    <div class="secondary">
+      <div class="card sec-card">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 3z"/></svg></div>
+        <div><div class="t">台词拼图</div><div class="s">电影感文案配图</div></div>
+      </div>
+      <div class="card sec-card">
+        <div class="sec-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></div>
+        <div><div class="t">生日日历</div><div class="s">记录重要纪念日</div></div>
+      </div>
+    </div>
+
+    <div class="card antifold">
+      <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+      <div><div class="at">朋友圈防折叠</div><div class="as">长文案不折叠，全文完整展示</div></div>
+      <div class="arrow">›</div>
+    </div>
+
+    <div class="copy-section">
+      <div class="sec-heading">
+        <div class="h">朋友圈文案</div>
+        <div class="d">选分类 · 复制文案 · 保存配图</div>
+      </div>
+      <div class="tags">
+        <div class="tag on">精选</div>
+        <div class="tag">治愈</div>
+        <div class="tag">搞笑</div>
+        <div class="tag">旅行</div>
+        <div class="tag">加班</div>
+      </div>
+      <div class="moment">
+        <div class="avatar"></div>
+        <div style="flex:1">
+          <div class="nick">精选文案</div>
+          <div class="mtext">生活不是等待暴风雨过去，而是学会在雨中跳舞。把每一个平凡的日子，都过成喜欢的样子。</div>
+          <div class="more">全文</div>
+          <div class="nine">
+            <img src="../images/home/card-main.jpg" alt=""><img src="../images/home/card-bg-real.jpg" alt=""><img src="../images/home/card-id-real.jpg" alt="">
+            <img src="../images/home/card-id-real.jpg" alt=""><img src="../images/home/card-main.jpg" alt=""><img src="../images/home/card-bg-real.jpg" alt="">
+            <img src="../images/home/card-bg-real.jpg" alt=""><img src="../images/home/card-id-real.jpg" alt=""><img src="../images/home/card-main.jpg" alt="">
+          </div>
+          <div class="mfoot">
+            <span class="time">刚刚</span>
+            <button class="btn btn-ghost">复制文案</button>
+            <button class="btn btn-primary">下载图片</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab on"><div class="dot"></div><div>首页</div></div>
+    <div class="tab"><div class="dot"></div><div>我的</div></div>
+  </div>
+</div>
+
+<div class="hint">这是一套配色方向 demo，仅用于确认风格。<br>项目代码未修改 —— 确认后我再落地。</div>
+
+<script>
+var notes = {
+  A: "<b>A · 曜石鎏金</b> — 深色底 + 香槟金点缀。奢华克制，差异化最强；但深色在朋友圈内容区需保证文字对比。",
+  B: "<b>B · 深海靛蓝</b> — 白底 + 深蓝主色 + 少量金。沉稳专业，最安全耐看，和你现在的青色是同一挂但更贵。",
+  C: "<b>C · 雾灰鼠尾草</b> — 米白底 + 灰绿主色。温柔高级，贴合女性向发圈人群，柔和但不失质感。",
+  D: "<b>D · 极简黑白</b> — 纯黑白灰 + 小圆角。性冷淡极简，最不抢内容；冗余装饰全部去掉。"
+};
+var phone = document.getElementById('phone');
+var note = document.getElementById('note');
+var btns = document.querySelectorAll('.switcher button');
+function setTheme(t) {
+  phone.dataset.theme = t;
+  note.innerHTML = notes[t];
+  btns.forEach(function(b){ b.classList.toggle('active', b.dataset.t === t); });
+}
+btns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.t); }); });
+setTheme('A');
+</script>
+</body>
+</html>

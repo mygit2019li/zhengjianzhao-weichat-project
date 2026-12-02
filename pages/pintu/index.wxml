@@ -11,7 +11,7 @@
 <text>点击编辑，拖动图片展示局部，长按拖动可交换位置</text>
 </view>
   <view class="preview-area">
-    <view class="puzzle-canvas" style="width: {{canvasWidth}}rpx; height: {{canvasHeight}}rpx; background-color: {{renderModel.canvas.previewBackground || 'transparent'}};" bindtap="onCanvasBlankTap">
+    <view class="puzzle-canvas" style="width: {{canvasWidth}}rpx; height: {{canvasHeight}}rpx; background: {{renderModel.canvas.previewBackground || '#fbfdfc'}};" bindtap="onCanvasBlankTap">
       <!-- 图片布局区域 -->
       <view class="image-layout" wx:if="{{images.length > 0}}">
         <view class="draggable-image-container {{selectedIndex === index ? 'selected' : ''}} {{isImageSorting && dragFromIndex === index ? 'is-dragging' : ''}} {{isImageSorting && dragOverIndex === index ? 'is-drag-over' : ''}}"
@@ -411,7 +411,7 @@
 
         <view class="panel-title" style="margin-top: 24rpx;">边框圆角</view>
         <view class="border-radius-slider">
-          <slider min="0" max="60" value="{{borderRadius}}" activeColor="#06B6D4" backgroundColor="#e0e0e0" block-size="20" bindchanging="setBorderRadius" bindchange="setBorderRadius"/>
+          <slider min="0" max="60" value="{{borderRadius}}" activeColor="#2A8474" backgroundColor="#dfeae7" block-size="20" bindchanging="setBorderRadius" bindchange="setBorderRadius"/>
         </view>
       </view>
 

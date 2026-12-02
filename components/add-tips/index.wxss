@@ -1,42 +1,43 @@
 .box {
-    position: fixed;
-    right: 0;
-    z-index: 999;
-    display: flex;
-    justify-content: flex-end;
-    align-items: flex-end;
-    flex-direction: column;
-    width: 600rpx;
+  position: fixed;
+  right: 0;
+  z-index: 7c8e89;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  flex-direction: column;
+  width: 600rpx;
 }
 
 .arrow {
-    width: 0;
-    height: 0;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent transparent rgba(0,0,0,0.75) transparent;
+  width: 0;
+  height: 0;
+  border-width: 10rpx;
+  border-style: solid;
+  border-color: transparent transparent rgba(43, 43, 40, 0.92) transparent;
 }
 
 .body {
-    background-color: rgba(0,0,0,0.75);
-    border-radius: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 42px;
-    padding: 10px;
+  background: rgba(43, 43, 40, 0.92);
+  border-radius: var(--radius, 8rpx);
+  display: flex;
+  align-items: center;
+  height: 84rpx;
+  padding: 16rpx 20rpx;
 }
 
 .tips {
-    flex: 1;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
+  flex: 1;
+  color: #ffffff;
+  font-size: 26rpx;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.5rpx;
 }
 
 .logo {
-    height: 38px;
-    width: 38px;
-    border-radius: 8px;
-    margin-right: 10px;
+  height: 52rpx;
+  width: 52rpx;
+  border-radius: var(--radius, 8rpx);
+  margin-right: 16rpx;
 }
